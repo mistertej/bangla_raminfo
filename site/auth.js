@@ -7,7 +7,7 @@
 
   U.logo = size => `<img class="logo" src="/logo.svg" width="${size}" height="${size}" alt="">`;
   U.langs = () => `<span class="langs" role="group" aria-label="${T('Language')}"><button type="button" data-lang="en" lang="en" aria-pressed="${U.lang === 'en'}">EN</button><button type="button" data-lang="bn" lang="bn" aria-pressed="${U.lang === 'bn'}">বাং</button></span>`;
-  U.footer = () => `<p>${T('Implemented by RailTel Corporation of India Ltd · Technology partner: Raminfo Ltd')}</p><p><span class="chip">${T('Demo')}</span> ${T('All records shown are synthetic sample data.')} <a href="/status.html">${T('System test page')}</a></p>`;
+  U.footer = () => `<p><span class="chip">${T('Demo')}</span> ${T('All records shown are synthetic sample data.')} <a href="/status.html">${T('System test page')}</a></p>`;
 
   // left panel of each sign-in screen: its own photograph, message and photo credit (see img/CREDITS.txt)
   const PANELS = {

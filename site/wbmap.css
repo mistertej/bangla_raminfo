@@ -1,6 +1,7 @@
 /* Mandi Overview drill-down map */
 .wb { padding: 14px; }
-.wb-trail { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 12px; }
+.wb-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
+.wb-trail { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .wb-trail button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid transparent; border-radius: 99px; background: none; font: 700 13px var(--body); color: var(--blue); cursor: pointer; }
 .wb-trail button:hover { background: var(--light); }
 .wb-trail button[aria-current] { background: var(--navy); color: #fff; }
@@ -20,7 +21,7 @@
 .wb-map path.leaflet-interactive { transition: fill-opacity .55s ease, stroke-width .3s ease, fill .4s ease; outline: none; }
 .wb-map path { transition: fill-opacity .8s ease; }
 .wb-map .leaflet-layer.wb-satellite { transition: opacity 1.4s ease .5s; }
-.wb-legend { margin: 12px 0 0; }
+.wb-legend { margin: 0 0 0 auto; }
 .wb-info { position: absolute; top: 12px; right: 12px; z-index: 500; width: min(270px, calc(100% - 76px)); padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.96); box-shadow: var(--shadow-pop); }
 .wb-info.in { animation: wb-slide .45s ease both; }
 .wb-info b { display: block; font-size: 14.5px; color: var(--navy); }
@@ -29,8 +30,8 @@
 .wb-info p:last-child { margin-bottom: 0; }
 @keyframes wb-slide { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
 .wb-pin-box { background: none; border: 0; }
-.wb-pin { display: block; width: 26px; height: 26px; margin: 2px; border: 3px solid #fff; border-radius: 50% 50% 50% 4px; background: var(--c); box-shadow: 0 4px 10px rgba(23,33,58,.35); transform: rotate(-45deg); animation: wb-drop .5s cubic-bezier(.2,1.5,.4,1) both; transition: transform .2s; }
-.wb-pin i { display: block; width: 7px; height: 7px; margin: 6.5px; border-radius: 50%; background: #fff; }
+.wb-pin { display: block; width: var(--s, 26px); height: var(--s, 26px); margin: 2px; border: 3px solid #fff; border-radius: 50% 50% 50% 4px; background: var(--c); box-shadow: 0 4px 10px rgba(23,33,58,.35); transform: rotate(-45deg); animation: wb-drop .5s cubic-bezier(.2,1.5,.4,1) both; transition: transform .2s; }
+.wb-pin i { display: block; width: 7px; height: 7px; margin: calc((var(--s, 26px) - 13px) / 2); border-radius: 50%; background: #fff; }
 .wb-pin-box:hover .wb-pin { transform: rotate(-45deg) scale(1.18); }
 .wb-pin.on { animation: wb-pulse 1.8s ease-out infinite; transform: rotate(-45deg) scale(1.2); }
 @keyframes wb-drop { from { opacity: 0; transform: translateY(-22px) rotate(-45deg) scale(.5); } to { opacity: 1; transform: rotate(-45deg); } }
@@ -43,3 +44,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .wb *, .wb-info { transition: none !important; animation: none !important; } }
 @media print { .wb { display: none !important; } }
+
+/* the dashboard's smaller copy of the map */
+.wb.compact .wb-body { height: 440px; }
+@media (max-width: 899px) { .wb.compact .wb-body { height: auto; } }

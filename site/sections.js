@@ -33,6 +33,7 @@
     return T(c.v);
   }
   function button(b, i, all) {
+    if (b.external) return `<a class="btn" href="${safeHref(b.external)}" target="_blank" rel="noopener">${T(b.label)}${icon('arrow-right')}</a>`;
     if (b.print) return `<button class="btn" data-print>${icon('printer')}${T(b.label)}</button>`;
     if (b.href) return `<a class="btn ghost" href="${safeHref(b.href)}">${T(b.label)}${icon('arrow-right')}</a>`;
     const n = S.buttons.push(b) - 1;
@@ -157,7 +158,7 @@
       return `<li>${x.href ? `<a href="${safeHref(x.href)}">${inner}${icon('chevron-right', 'go')}</a>` : `<div>${inner}</div>`}</li>`;
     }).join('')}</ul>` : empty(s.empty), 'list'),
     buttons: s => s.items.length ? `<div class="toolbar">${s.items.map(button).join('')}</div>` : '',
-    row: s => `<div class="grid2">${s.sections.map(U.section).join('')}</div>`,
+    row: s => `<div class="${s.side ? 'withside' : 'grid2'}">${s.sections.map(U.section).join('')}</div>`,
     tabs: s => {
       const set = `${S.tabKey}#${S.tabSet++}`;
       const active = Math.min(S.tabMemory[set] || 0, s.tabs.length - 1);
@@ -175,11 +176,15 @@
       return card(s.title, `<div class="stack">${s.parts.filter(p => p[1]).map(([n, v, c]) => `<div data-tip="${T(n)}: ${+v}" style="flex:${+v};background:${esc(c)}"></div>`).join('')}</div>
         <ul class="stack-legend">${s.parts.map(([n, v, c]) => `<li><i style="background:${esc(c)}"></i><span>${T(n)}</span><b>${(+v).toLocaleString('en-IN')}</b><small>${Math.round(100 * v / total)}%</small></li>`).join('')}</ul>`);
     },
-    stalls: s => card(s.title, `${s.blocks.map(([b, items]) => `<div class="block"><h3>${T({ k: 'Block {b}', p: { b } })}</h3><div class="stalls">${items.map(x => `<a class="stall s-${esc(x.cls)}" href="${safeHref(x.href)}" data-tip="${T(x.tip)}">${esc(x.label)}</a>`).join('')}</div></div>`).join('')}
-      <div class="legend">${s.legend.map(([n, c]) => `<span><i class="s-${esc(c)}"></i>${T(n)}</span>`).join('')}</div>`),
+    stalls: s => card(s.title, s.blocks.map(([b, items]) => `<div class="block"><h3>${T({ k: 'Block {b}', p: { b } })}</h3><div class="stalls">${items.map(x => `<a class="stall s-${esc(x.cls)}" href="${safeHref(x.href)}" data-tip="${T(x.tip)}">${esc(x.label)}</a>`).join('')}</div></div>`).join(''), '', '',
+      `<div class="legend">${s.legend.map(([n, c]) => `<span><i class="s-${esc(c)}"></i>${T(n)}</span>`).join('')}</div>`),
+    panorama: s => card(s.title, `<iframe class="panorama" src="${safeHref(s.src)}" title="${T(s.title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`),
+    score: s => card(s.title, `<div class="score ${esc(s.tone)}"><b>${+s.score}<small>/100</small></b><div class="scorebar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${+s.score}"><span style="width:${+s.score}%"></span></div><span class="chip ${esc(s.tone)}">${T(s.tier)}</span></div>`),
+    compare: s => card(s.title, `<div class="compare"><div class="compare-frame"><figure>${photoBox(s.before.src)}</figure><figure class="compare-top">${photoBox(s.after.src)}</figure></div><input type="range" min="0" max="100" value="50" data-compare aria-label="${T('Slide to compare before and after')}"><div class="compare-labels"><span>${T('Before')}: ${T(s.before.caption)}</span><span>${T('After')}: ${T(s.after.caption)}</span></div></div>`),
     map: s => {
       const i = S.maps.push({ spec: s }) - 1;
-      return card(s.title, `${s.legend ? `<div class="legend">${s.legend.map(([n, c]) => `<span><i style="background:${esc(c)}"></i>${T(n)}</span>`).join('')}</div>` : ''}<div class="map ${s.fill ? 'fill' : ''}" data-map="${i}" style="--h:${+s.height || 360}px"></div>`);
+      return card(s.title, `<div class="mapwrap"><div class="map ${s.fill ? 'fill' : ''}" data-map="${i}" style="--h:${+s.height || 360}px"></div></div>`, '', '',
+        s.legend ? `<div class="legend">${s.legend.map(([n, c]) => `<span><i style="background:${esc(c)}"></i>${T(n)}</span>`).join('')}</div>` : '');
     },
     board: s => card(s.title, `<div class="board">${s.columns.map(([name, items], n) => `<div><h3><span>${n + 1}</span>${T(name)}</h3>${items.map(x => `<a href="${safeHref(x.href)}"><b>${T(x.t)}</b><small>${esc(x.sub)}</small><span class="chip grey">${T(x.v)}</span></a>`).join('') || '<p class="nil">—</p>'}</div>`).join('')}</div>`),
     cards: s => `<div class="tiles">${s.items.map(x => `<${x.href ? `a href="${safeHref(x.href)}"` : 'div'} class="card tile"><span class="tile-icon">${icon(CARD_ICONS[x.title] || 'chart-column')}</span>${x.tag ? `<span class="chip">${T(x.tag)}</span>` : ''}<h2>${T(x.title)}</h2>${x.text ? `<p>${T(x.text)}</p>` : ''}${x.list ? `<ol>${x.list.map(i => `<li>${T(i)}</li>`).join('')}</ol>` : ''}${x.href ? icon('arrow-right', 'go') : ''}</${x.href ? 'a' : 'div'}>`).join('')}</div>`,
@@ -290,7 +295,47 @@
   window.addEventListener('afterprint', () => redrawAll(15));
   U.kpiRow = items => RENDER.kpis({ items });
 
+  const photoBox = data => data && /^data:image\/(jpeg|png);base64,/.test(data) ? `<img src="${esc(data)}" alt="">` : `<div class="photo">${icon('image')}<small>${T('Sample photo placeholder')}</small></div>`;
+  const stallCard = c => `<div class="stallcard">${photoBox(c.photo)}<dl>${c.facts.map(([k, v]) => `<div><dt>${T(k)}</dt><dd>${cell(v)}</dd></div>`).join('')}</dl></div>`;
+  // a link may ask for a particular tab on the page it opens
+  document.addEventListener('click', e => { const a = e.target.closest('[data-opentab]'); if (a) S.tabMemory[a.dataset.opentab] = +a.dataset.tabindex; }, true);
+
+  document.addEventListener('input', e => { if (e.target.matches('[data-compare]')) e.target.closest('.compare').style.setProperty('--cut', e.target.value + '%'); });
+
   // ---------- maps (drawn when visible) ----------
+  /* every map uses the same pin, info card, reset button and Street / Satellite switch */
+  U.pin = (colour, size = 26, on = false, delay = 0) => L.divIcon({ className: 'wb-pin-box', iconSize: [size + 4, size + 12], iconAnchor: [(size + 4) / 2, size + 10],
+    html: `<span class="wb-pin ${on ? 'on' : ''}" style="--c:${esc(colour)};--s:${+size}px;animation-delay:${+delay}ms"><i></i></span>` });
+  U.directions = (lat, lng) => `<a class="btn small ghost" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${+lat},${+lng}">${T('Get directions')}</a>`;
+  U.mapReset = (map, run) => {
+    const reset = L.control({ position: 'topleft' });
+    reset.onAdd = () => {
+      const b = L.DomUtil.create('button', 'leaflet-bar mapreset');
+      b.type = 'button'; b.dataset.mapreset = ''; b.title = t('Show all'); b.setAttribute('aria-label', t('Show all'));
+      b.innerHTML = icon('rotate-ccw');
+      L.DomEvent.disableClickPropagation(b);
+      L.DomEvent.on(b, 'click', run);
+      return b;
+    };
+    reset.addTo(map);
+  };
+  /** the Street / Satellite switch used on every map; returns a function that redraws the pressed state */
+  U.mapSwitch = (map, isSatellite, choose) => {
+    // on narrow screens the attribution and info card fill the bottom, so the switch goes to the top
+    const control = L.control({ position: matchMedia('(max-width: 899px)').matches ? 'topright' : 'bottomleft' });
+    let box;
+    const show = () => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.base === 'satellite') === isSatellite()));
+    control.onAdd = () => {
+      box = L.DomUtil.create('div', 'leaflet-bar mapswitch');
+      box.innerHTML = `<button type="button" data-base="street">${T('Street')}</button><button type="button" data-base="satellite">${T('Satellite')}</button>`;
+      L.DomEvent.disableClickPropagation(box);
+      box.querySelectorAll('button').forEach(b => L.DomEvent.on(b, 'click', () => { choose(b.dataset.base === 'satellite'); show(); }));
+      show();
+      return box;
+    };
+    control.addTo(map);
+    return show;
+  };
   U.drawMaps = root => {
     root.querySelectorAll('[data-map]').forEach(el => {
       if (el.closest('[hidden]') || el.closest('details:not([open])')) return;
@@ -299,12 +344,12 @@
       if (!window.L) { el.classList.add('offline'); el.innerHTML = empty('The map needs an internet connection.'); return; }
       // large maps zoom with the wheel straight away; small ones after a click, so the page can still be scrolled
       const large = !!entry.spec && (entry.spec.fill || (entry.spec.height || 360) >= 380);
-      const map = L.map(el, { scrollWheelZoom: large }); entry.map = map;
+      const map = L.map(el, { scrollWheelZoom: large, zoomSnap: entry.spec && entry.spec.fill ? 0.25 : 1 }); entry.map = map;
       if (!large) { map.on('click focus', () => map.scrollWheelZoom.enable()); map.on('mouseout blur', () => map.scrollWheelZoom.disable()); }
       const street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' });
       const aerial = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imagery © Esri' });
       (entry.spec && entry.spec.satellite ? aerial : street).addTo(map);
-      L.control.layers({ [esc(t('Street'))]: street, [esc(t('Satellite'))]: aerial }).addTo(map);
+      U.mapSwitch(map, () => map.hasLayer(aerial), on => { map.removeLayer(on ? street : aerial); (on ? aerial : street).addTo(map); });
       if (entry.polygon) {
         const f = entry.polygon, input = el.parentElement.querySelector('input[type=hidden]');
         let pts = [], shape = null;
@@ -322,23 +367,33 @@
         L.polygon(pts, Array.isArray(p) ? { color: '#2F6FD6', dashArray: '6 6', fill: false } : { color: p.color }).addTo(map);
         pts.forEach(x => bounds.push(x));
       });
-      s.markers.forEach(m => {
-        L.circleMarker([m.lat, m.lng], { radius: m.r, color: '#fff', weight: 2, fillColor: m.color, fillOpacity: 1 })
-          .bindPopup(`<b>${T(m.title)}</b><br>${T(m.info)}<br><a href="${safeHref(m.href)}">${T('View record')}</a> · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${+m.lat},${+m.lng}">${T('Get directions')}</a>`).addTo(map);
+      const info = document.createElement('div');
+      info.className = 'wb-info'; info.hidden = true;
+      el.after(info);
+      map.on('click', () => { info.hidden = true; });
+      const pins = L.layerGroup().addTo(map), many = s.markers.length > 60;
+      const addPin = m => {
+        const size = m.r >= 9 ? 30 : m.r >= 7 ? 26 : 22;
+        const pin = L.marker([m.lat, m.lng], { keyboard: true, title: t(m.title), alt: t(m.title), icon: U.pin(m.color, many ? size - 10 : size) }).addTo(pins);
+        pin.on('click', () => {
+          info.innerHTML = `<button type="button" class="wb-close" aria-label="${T('Close')}" title="${T('Close')}">${icon('x')}</button><b>${T(m.title)}</b>${m.card ? stallCard(m.card) : ''}<p>${T(m.info)}</p><div class="wb-actions"><a class="btn small" href="${safeHref(m.href)}">${T('View record')}${icon('arrow-right')}</a>${m.card ? ` <a class="btn small ghost" href="${safeHref(m.href)}" data-opentab="asset/${esc(m.card.history)}#0" data-tabindex="1">${T('Photo history')}</a>` : ''} ${U.directions(m.lat, m.lng)}</div>`;
+          info.hidden = false;
+          info.querySelector('.wb-close').onclick = () => { info.hidden = true; };
+          info.classList.remove('in'); void info.offsetWidth; info.classList.add('in');
+        });
         bounds.push([m.lat, m.lng]);
-      });
+      };
+      s.markers.forEach(addPin);
+      entry.show = list => {
+        info.hidden = true;
+        pins.clearLayers();
+        bounds.length = 0;
+        list.forEach(addPin);
+        entry.fit();
+      };
       entry.fit = () => bounds.length ? map.fitBounds(bounds, { padding: [20, 20], maxZoom: 18 }) : map.setView([23.5, 87.9], 7);
       entry.fit();
-      const reset = L.control({ position: 'topleft' });
-      reset.onAdd = () => {
-        const b = L.DomUtil.create('button', 'leaflet-bar mapreset');
-        b.type = 'button'; b.dataset.mapreset = ''; b.title = t('Show all'); b.setAttribute('aria-label', t('Show all'));
-        b.innerHTML = icon('rotate-ccw');
-        L.DomEvent.disableClickPropagation(b);
-        L.DomEvent.on(b, 'click', () => entry.fit());
-        return b;
-      };
-      reset.addTo(map);
+      U.mapReset(map, () => { const card = el.parentElement.querySelector('.wb-info'); if (card) card.hidden = true; entry.fit(); });
     });
   };
 })();

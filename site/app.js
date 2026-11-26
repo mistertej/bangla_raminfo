@@ -9,18 +9,51 @@
   // on wide screens the sidebar can be collapsed to icons; the choice is remembered
   let navCollapsed = localStorage.getItem('apms.nav') === 'collapsed';
   const WIDE = matchMedia('(min-width: 1100px)'), PHONE = matchMedia('(max-width: 767px)');
+  // phone app bar: the page name, plus a back button on every screen that is not a bottom tab
+  let barTitle = '';
+  // the screens that led here, tab screen first, so Back goes where the person came from
+  let trail = [], skipped = false;
+  const FORMS = ['apply', 'capture']; // never go back into a form that has been left
+  const showBarTitle = text => document.querySelectorAll('.mtitle').forEach(el => { el.textContent = text; });
+  const pageOf = hash => hash.replace(/^#\//, '').split('/')[0];
+  function setAppBar(page, arg, title) {
+    // the map zooms into a district in place, so it stays a tab with or without one
+    const tab = (!arg || page === 'map') && bottomTabs().find(i => i[0] === page);
+    document.body.classList.toggle('sub-page', !tab);
+    // the home screen is named after the application, not "Home"
+    barTitle = tab && page === U.me.landing ? 'APMS' : t(tab ? SHORT[tab[0]] || tab[1] : title);
+    showBarTitle(barTitle);
+
+    const hash = location.hash, seen = trail.lastIndexOf(hash);
+    if (seen >= 0) trail.length = seen + 1;
+    else if (tab) { trail = [hash]; skipped = false; }
+    else {
+      skipped = trail.length > 0 && FORMS.includes(pageOf(trail[trail.length - 1]));
+      if (skipped) trail.pop();
+      trail.push(hash);
+    }
+  }
+  function goBack() {
+    const before = trail[trail.length - 2];
+    if (before && !skipped) return history.back();
+    skipped = false;
+    // opened directly on this screen: go up to the menu item it belongs to
+    const page = pageOf(location.hash), up = parentOf(page);
+    location.replace(before || '#/' + (up !== page || location.hash.split('/').length > 2 ? up : U.me.landing));
+  }
   function toggleSheet(open) {
     const sheet = $('more');
     if (!sheet) return;
     const show = open === undefined ? sheet.hidden : open;
     sheet.hidden = !show;
     document.body.classList.toggle('sheet-open', show);
+    showBarTitle(show ? t('More') : barTitle);
     const b = root.querySelector('.bottomnav [data-menu]');
     if (b) b.setAttribute('aria-expanded', show);
   }
   function toggleMenu() {
-    // the portal on a phone opens the "More" sheet from its bottom bar
-    if (PORTAL && PHONE.matches) { toggleSheet(); return; }
+    // on a phone the bottom bar opens the "More" sheet in both applications
+    if (PHONE.matches) { toggleSheet(); return; }
     if (!WIDE.matches) { document.body.classList.toggle('menu-open'); return; }
     navCollapsed = !navCollapsed;
     localStorage.setItem('apms.nav', navCollapsed ? 'collapsed' : 'open');
@@ -45,7 +78,7 @@
   };
   // screens that are not menu items belong to a menu item
   const PARENT = {
-    mandi: 'mandis', asset: 'assets', occupant: 'occupants', vacantland: 'photos', notice: 'allotment', application: 'applications', auction: 'auctions', messages: 'notices',
+    mandi: 'mandis', asset: 'assets', encroachment: 'encroachments', occupant: 'occupants', vacantland: 'photos', notice: 'allotment', application: 'applications', auction: 'auctions', messages: 'notices',
     roadmap: 'phases', role: 'roles', report: 'reports', capture: 'today', vacancy: 'vacancies', apply: 'myapps', myapp: 'myapps'
   };
   const PORTAL_PARENT = { auction: 'bidding' };
@@ -58,6 +91,8 @@
   const bell = () => `<a class="iconbtn bell" href="#/notifications" aria-label="${T('Notifications')}" title="${T('Notifications')}">${icon('bell')}${U.me.unread ? `<sup>${U.me.unread}</sup>` : ''}</a>`;
   const tool = (attr, name, label) => `<button type="button" class="iconbtn" ${attr} aria-label="${T(label)}" title="${T(label)}">${icon(name)}</button>`;
 
+  const roleButtons = () => accounts.map(a => `<button type="button" data-persona="${esc(a.id)}" class="${a.name === U.me.user.name ? 'current' : ''}">${icon(U.ROLE_ICONS[a.role])}<span>${T(a.roleName)}${a.district ? ' · ' + T(a.district) : ''}</span>${a.name === U.me.user.name ? icon('check', 'tick') : ''}</button>`).join('');
+
   function userMenu() {
     const me = U.me;
     return `<div class="usermenu">
@@ -67,43 +102,47 @@
         ${PORTAL ? `<a href="#/${me.user.role === 'APP' ? 'profile' : 'documents'}">${icon('user')}${T(me.user.role === 'APP' ? 'My Profile' : 'Documents')}</a>
           ${me.linked ? `<button type="button" data-switch>${icon('refresh-cw')}${T(me.user.role === 'APP' ? 'Open my stall-holder view' : 'Open my applicant view')}</button>` : ''}` : ''}
         ${accounts.length ? `<h4>${T('Switch role (demo)')}</h4>
-        <div class="switch">${accounts.map(a => `<button type="button" data-persona="${esc(a.id)}" class="${a.name === me.user.name ? 'current' : ''}">${icon(U.ROLE_ICONS[a.role])}<span>${T(a.roleName)}${a.district ? ' · ' + T(a.district) : ''}</span>${a.name === me.user.name ? icon('check', 'tick') : ''}</button>`).join('')}</div>` : ''}
+        <div class="switch">${roleButtons()}</div>` : ''}
         <button type="button" data-logout>${icon('log-out')}${T('Sign out')}</button>
       </div></div>`;
   }
 
   const HELP = {
     SEC: ['Open the map and look for red pins.', 'Click a district, then a Mandi, then a stall.', 'Export the demand, collection and balance report.'],
-    SA: ['Clear the “Waiting for you” list first.', 'Publish vacant stalls and approve notices.', 'Invite staff and set their permissions.', 'Change rules and approval workflows in Settings & Rules.'],
-    DO: ['Start with “Today’s work”.', 'Approve field photos and answer occupant requests.', 'Check applications, then run the lottery draw.', 'Issue licences for new allotments.'],
+    SA: ['Clear the “Needs action” list first.', 'Publish vacant stalls and approve notices.', 'Invite staff and set their permissions.', 'Change rules and approval workflows in Settings & Rules.'],
+    DO: ['Start with the “Needs action” list.', 'Approve field photos and answer occupant requests.', 'Check applications, then run the lottery draw.', 'Issue licences for new allotments.'],
     FO: ['Pick a stall from Today.', 'Take the photo while standing inside the Mandi.', 'Answer the checks and submit for approval.'],
-    AUD: ['Open the review list on your dashboard.', 'Check waiver reasons, then mark them verified.', 'Use the audit log to see who changed what.'],
+    AUD: ['Open the “Needs action” list on your dashboard.', 'Check waiver reasons, then mark them verified.', 'Use the audit log to see who changed what.'],
     OCC: ['Check the amount due on Home.', 'Pay by UPI or net banking and keep the receipt.', 'Renew within 90 days of tenure end.'],
     APP: ['Complete your profile.', 'Upload your documents once in My Documents.', 'Browse vacancies, open a stall and apply.', 'If you win, sign the agreement in Results.']
   };
-  const helpDrawer = () => `<aside class="drawer" id="help" hidden aria-label="${T('Help')}"><div class="drawer-head"><h2>${T('Help')}</h2>${tool('data-closehelp', 'x', 'Close')}</div>
-    <h3>${T('What to do here')}</h3><ol>${HELP[U.me.user.role].map(x => `<li>${T(x)}</li>`).join('')}</ol><h3>${T('Common questions')}</h3>
-    <details><summary>${T('Why can I not see a screen?')}</summary><p>${T('Each role has its own screens and data.')}</p></details>
-    <details><summary>${T('What does the Demo label mean?')}</summary><p>${T('Payments, SMS, eKYC and e-sign are simulated. Nothing leaves this computer.')}</p></details></aside>`;
+  const faq = (q, a) => `<details><summary><span>${T(q)}</span>${icon('chevron-down')}</summary><p>${T(a)}</p></details>`;
+  const helpDrawer = () => `<aside class="drawer" id="help" hidden aria-label="${T('Help')}">
+    <div class="drawer-head">${tool('data-closehelp', 'arrow-left', 'Back').replace('class="iconbtn"', 'class="iconbtn mback"')}<span class="help-icon">${icon('circle-help')}</span><div><h2>${T('Help')}</h2><small>${who()}</small></div>${tool('data-closehelp', 'x', 'Close')}</div>
+    <div class="drawer-body"><h3>${T('What to do here')}</h3><ol class="help-steps">${HELP[U.me.user.role].map(x => `<li>${T(x)}</li>`).join('')}</ol>
+    <h3>${T('Common questions')}</h3><div class="help-faq">${faq('Why can I not see a screen?', 'Each role has its own screens and data.')}${faq('What does the Demo label mean?', 'Payments, SMS, eKYC and e-sign are simulated. Nothing leaves this computer.')}</div></div></aside>`;
 
   // short names for the narrow bottom bar
-  const SHORT = { start: 'Home', myapps: 'Applications', documents: 'Documents' };
+  const SHORT = { start: 'Home', myapps: 'Applications', documents: 'Documents', map: 'Map', mandis: 'Mandis', rent: 'Rent', risk: 'Risk', users: 'Users', photos: 'Photos', dues: 'Dues', assets: 'Assets', submitted: 'Submitted', audit: 'Audit log', reports: 'Reports' };
   const bottomTabs = () => MOBILE[U.me.user.role].map(k => items().find(i => i[0] === k)).filter(Boolean).slice(0, 4);
-  const bottomNav = active => `<nav class="bottomnav" aria-label="${T('Main')}">${bottomTabs().map(([k, label]) => `<a href="#/${k}" class="${k === active ? 'active' : ''}">${icon(NAV_ICONS[k])}<span>${T(PORTAL ? SHORT[k] || label : label)}</span></a>`).join('')}<button type="button" data-menu ${PORTAL ? 'aria-expanded="false" aria-controls="more"' : ''}>${icon('menu')}<span>${T('More')}</span></button></nav>`;
-  /** portal on a phone: everything that is not a bottom tab, as large tiles */
+  const bottomNav = active => `<nav class="bottomnav" aria-label="${T('Main')}">${bottomTabs().map(([k, label]) => `<a href="#/${k}" class="${k === active ? 'active' : ''}">${icon(NAV_ICONS[k])}<span>${T(SHORT[k] || label)}</span></a>`).join('')}<button type="button" data-menu aria-expanded="false" aria-controls="more">${icon('menu')}<span>${T('More')}</span></button></nav>`;
+  /** on a phone: the "More" screen, with everything that is not a bottom tab, plus account and display settings */
   function moreSheet() {
     const me = U.me, tabbed = bottomTabs().map(i => i[0]);
-    const tile = (k, label, ico) => `<a href="#/${k}">${icon(ico || NAV_ICONS[k])}<span>${T(label)}</span></a>`;
+    const row = (ico, label, end = '') => `${icon(ico)}<span class="more-label">${T(label)}</span>${end}`;
     const groups = me.menu.map(([group, list]) => [group, list.filter(i => !tabbed.includes(i[0]))]).filter(([, list]) => list.length);
-    return `<div class="sheet" id="more" hidden><div class="sheet-back" data-closesheet></div>
-      <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="${T('More')}">
-        <div class="sheet-head"><span class="avatar">${esc(initials(me.user.name))}</span><div><b>${T(me.user.name)}</b><small>${who()}</small></div>${tool('data-closesheet', 'x', 'Close')}</div>
-        ${groups.map(([group, list]) => `<h3>${T(group)}</h3><div class="tiles">${list.map(([k, label]) => tile(k, label)).join('')}</div>`).join('')}
-        <h3>${T('Support')}</h3><div class="tiles">${tile('notifications', 'Notifications', 'bell')}
-          <button type="button" data-help>${icon('circle-help')}<span>${T('Help')}</span></button>
-          <button type="button" data-font>${icon('a-large-small')}<span>${T('Text size')}</span></button></div>
-        ${me.linked ? `<button type="button" class="btn ghost block" data-switch>${icon('refresh-cw')}${T(me.user.role === 'APP' ? 'Open my stall-holder view' : 'Open my applicant view')}</button>` : ''}
-        <button type="button" class="btn ghost block" data-logout>${icon('log-out')}${T('Sign out')}</button>
+    const next = icon('chevron-right', 'go');
+    const section = (title, rows) => `<section class="more-list">${title ? `<h3>${T(title)}</h3>` : ''}${rows}</section>`;
+    // no close button: the "More" tab in the bottom bar closes the screen
+    return `<div class="sheet" id="more" hidden><div class="sheet-panel" role="dialog" aria-label="${T('More')}">
+        <div class="sheet-head"><span class="avatar">${esc(initials(me.user.name))}</span><div><b>${T(me.user.name)}</b><small>${who()}</small></div></div>
+        ${groups.map(([group, list]) => section(group, list.map(([k, label]) => `<a href="#/${k}">${row(NAV_ICONS[k], label, next)}</a>`).join(''))).join('')}
+        ${section('Support', `<button type="button" data-help>${row('circle-help', 'Help', next)}</button>
+          <button type="button" data-font>${row('a-large-small', 'Text size')}</button>
+          <div>${row('globe', 'Language', U.langs())}</div>
+          ${me.linked ? `<button type="button" data-switch>${row('refresh-cw', me.user.role === 'APP' ? 'Open my stall-holder view' : 'Open my applicant view', next)}</button>` : ''}
+          ${accounts.length ? `<details class="sheet-roles"><summary>${row('user-cog', 'Switch role (demo)', icon('chevron-down', 'go'))}</summary>${roleButtons()}</details>` : ''}
+          <button type="button" class="more-out" data-logout>${row('log-out', 'Sign out')}</button>`)}
       </div></div>`;
   }
 
@@ -122,7 +161,7 @@
   }
   function markActive(page) {
     const active = parentOf(page);
-    root.querySelectorAll('.sidebar a, .bottomnav a').forEach(a => {
+    root.querySelectorAll('.sidebar a, .bottomnav a, .sheet .more-list a').forEach(a => {
       const on = a.getAttribute('href') === '#/' + active;
       a.classList.toggle('active', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -132,6 +171,7 @@
     const more = root.querySelector('.bottomnav [data-menu]');
     if (more) more.classList.toggle('active', !bottomTabs().some(i => i[0] === active));
     toggleSheet(false);
+    document.body.classList.remove('search-open');
     const bellLink = root.querySelector('.bell');
     if (bellLink) bellLink.innerHTML = `${icon('bell')}${U.me.unread ? `<sup>${U.me.unread}</sup>` : ''}`;
     closeMenus();
@@ -143,37 +183,53 @@
     const sidebar = `<nav class="sidebar" aria-label="${T('Main')}"><div class="side-head"><span class="side-title">${T('Menu')}</span><button type="button" class="iconbtn side-toggle" data-menu aria-expanded="${!navCollapsed}" aria-label="${T(navCollapsed ? 'Expand menu' : 'Collapse menu')}" title="${T(navCollapsed ? 'Expand menu' : 'Collapse menu')}">${icon('panel-left')}</button></div>${me.menu.map(([group, list]) => group ? `<div class="group ${closedGroups.has(group) && !list.some(i => i[0] === active) ? 'closed' : ''}"><button type="button" data-group="${esc(group)}" aria-expanded="${!closedGroups.has(group)}">${T(group)}${icon('chevron-down')}</button><div>${list.map(navLink).join('')}</div></div>` : list.map(navLink).join('')).join('')}</nav>`;
     if (PORTAL) {
       root.innerHTML = `<a class="skip" href="#view">${T('Skip to content')}</a>
-        <header class="portal-bar">${brand(me.user.role === 'APP' ? 'Applicant Portal' : 'Stall Holder Portal')}<span class="spacer"></span>${tool('data-help', 'circle-help', 'Help')}${tool('data-font', 'a-large-small', 'Text size')}${U.langs()}${bell()}${userMenu()}</header>
+        <header class="portal-bar">${barStart()}${brand(me.user.role === 'APP' ? 'Applicant Portal' : 'Stall Holder Portal')}${barName}<span class="spacer"></span>${tool('data-help', 'circle-help', 'Help')}${tool('data-font', 'a-large-small', 'Text size')}${U.langs()}${bell()}${userMenu()}</header>
         <div class="layout portal">${sidebar}<div class="backdrop" data-close></div><div class="content"><main id="view" tabindex="-1"></main><footer class="portal-foot">${U.footer()}</footer></div></div>
         ${bottomNav(active)}${moreSheet()}${helpDrawer()}`;
     } else {
       const searchable = items().some(i => i[0] === 'assets' || i[0] === 'mandis');
       root.innerHTML = `<a class="skip" href="#view">${T('Skip to content')}</a>
-        <header class="appbar">${brand('Mandi Asset & Property Management System')}
+        <header class="appbar">${barStart()}${brand('Mandi Asset & Property Management System')}${barName}
           ${searchable ? `<form id="search" role="search"><label class="searchbox">${icon('search')}<input name="q" type="search" placeholder="${T('Search stall, occupant or Mandi')}" aria-label="${T('Search')}"></label></form>` : '<span class="spacer"></span>'}
-          <div class="tools">${tool('data-help', 'circle-help', 'Help')}${tool('data-font', 'a-large-small', 'Text size')}${U.langs()}${bell()}${userMenu()}</div></header>
+          <div class="tools">${tool('data-help', 'circle-help', 'Help')}${tool('data-font', 'a-large-small', 'Text size')}${U.langs()}${searchable ? tool('data-searchtoggle', 'search', 'Search') : ''}${bell()}${userMenu()}</div></header>
         <div class="layout">${sidebar}<div class="backdrop" data-close></div><div class="content"><main id="view" tabindex="-1"></main><footer>${U.footer()}</footer></div></div>
-        ${bottomNav(active)}${helpDrawer()}`;
+        ${bottomNav(active)}${moreSheet()}${helpDrawer()}`;
     }
     document.body.dataset.role = me.user.role;
     document.body.classList.toggle('nav-collapsed', navCollapsed);
-    document.body.classList.remove('sheet-open');
+    document.body.classList.remove('sheet-open', 'search-open');
     const more = root.querySelector('.bottomnav [data-menu]');
     if (more) more.classList.toggle('active', !bottomTabs().some(i => i[0] === active));
   }
 
-  /** every screen says where it sits: menu group, menu item, then the record */
+  const barStart = () => `<button type="button" class="iconbtn mback" data-mback aria-label="${T('Back')}">${icon('arrow-left')}</button>`;
+  const barName = '<span class="mtitle"></span>';
+
+  /** breadcrumbs only on detail pages: a screen opened from the menu needs none */
   function crumbs(page, p) {
-    if (PORTAL) return p.crumbs || [];
+    if (page === U.me.landing || items().some(i => i[0] === page)) return [];
     const parent = parentOf(page);
-    const found = U.me.menu.flatMap(([group, list]) => list.map(i => ({ group, key: i[0], label: i[1] }))).find(i => i.key === parent);
-    if (!found) return p.crumbs || [];
-    const trail = [[found.group]];
-    if (page === parent && !p.crumbs) trail.push([found.label]);
-    else if (!p.crumbs) trail.push([found.label, '#/' + parent], [p.title]);
-    else trail.push(...(p.crumbs.some(c => c[1] === '#/' + parent) ? p.crumbs : [[found.label, '#/' + parent], ...p.crumbs]));
-    return trail;
+    const menu = U.me.menu.flatMap(([group, list]) => list.map(i => ({ group, key: i[0], label: i[1] })));
+    const found = menu.find(i => i.key === parent);
+    const up = found || menu.find(i => i.key === U.me.landing);
+    const own = p.crumbs || [[p.title]];
+    const trail = !up || own.some(c => c[1] === '#/' + up.key) ? own : [[up.label, '#/' + up.key], ...own];
+    return !PORTAL && found && found.group ? [[found.group], ...trail] : trail;
   }
+
+  const dayLabel = iso => iso.slice(8, 10) + '-' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+iso.slice(5, 7) - 1] + '-' + iso.slice(0, 4);
+  const datePicker = r => `<span class="asofbox"><button type="button" class="asof ${r.asOf !== r.today ? 'other' : ''}" data-asofopen aria-label="${T('Choose the date to show')}" title="${T('Choose the date to show')}">${icon('calendar-clock')}${T(dayLabel(r.asOf))}${icon('chevron-down')}</button><input type="date" data-asof data-today="${r.today}" value="${r.asOf}" min="2020-01-01" max="2035-12-31" tabindex="-1" aria-hidden="true"></span>`;
+  document.addEventListener('change', e => {
+    if (!e.target.matches('[data-asof]')) return;
+    const { value, dataset } = e.target;
+    if (value && value !== dataset.today) sessionStorage.setItem('apms.asof', value); else sessionStorage.removeItem('apms.asof');
+    render();
+  });
+  document.addEventListener('click', e => {
+    const open = e.target.closest('[data-asofopen]');
+    if (open) { const input = open.parentElement.querySelector('input'); try { input.showPicker(); } catch { input.focus(); input.click(); } return; }
+    if (e.target.closest('[data-asofclear]')) { sessionStorage.removeItem('apms.asof'); render(); }
+  });
 
   // ---------- routing ----------
   const PUBLIC = PORTAL ? ['login', 'register', 'forgot', 'public'] : ['home', 'login', 'demo', 'invite'];
@@ -187,6 +243,7 @@
     document.body.classList.remove('menu-open');
 
     if (!U.me || name === 'invite') {
+      trail = [];
       const screen = PUBLIC.includes(name) ? name : PORTAL ? 'login' : 'home';
       document.body.dataset.role = '';
       try { await U.authScreen(screen, arg, root); } catch (e) { toast(e.message, true); }
@@ -201,7 +258,8 @@
     if (!$('view')) shell(page);
     root.classList.add('loading');
     let result, error;
-    try { result = await call(`/api/page?name=${encodeURIComponent(page)}&arg=${encodeURIComponent(arg)}`); }
+    const picked = PORTAL ? '' : sessionStorage.getItem('apms.asof') || '';
+    try { result = await call(`/api/page?name=${encodeURIComponent(page)}&arg=${encodeURIComponent(arg)}${picked ? '&asof=' + encodeURIComponent(picked) : ''}`); }
     catch (e) { if (e.status === 401) { U.me = null; return render(); } error = e; }
     if (mine !== renderNo) return; // a newer navigation won
     root.classList.remove('loading');
@@ -210,29 +268,44 @@
     shell(page);
     const view = $('view');
     if (error) {
+      setAppBar(page, arg, error.status === 403 ? 'Not permitted' : 'Not available');
       view.innerHTML = `<div class="page-state">${icon(error.status === 403 ? 'lock' : 'triangle-alert')}<h1>${T(error.status === 403 ? 'Not permitted' : 'Not available')}</h1><p>${T(error.message)}</p><a class="btn" href="#/${U.me.landing}">${T('Back to my home screen')}</a></div>`;
       return;
     }
     const p = result.page;
+    setAppBar(page, arg, p.title);
     const sections = p.sections.slice();
     const actions = sections[0] && sections[0].type === 'buttons' ? sections.shift() : null;
-    const trail = crumbs(page, p);
-    const deep = !items().some(i => i[0] === page) && page !== U.me.landing;
-    view.innerHTML = `${trail.length ? `<nav class="crumbs" aria-label="${T('Breadcrumb')}">${trail.map(([l, h]) => h ? `<a href="${safeHref(h)}">${T(l)}</a>` : `<span>${T(l)}</span>`).join(icon('chevron-right'))}</nav>` : ''}
+    const crumbList = crumbs(page, p);
+    view.innerHTML = `${crumbList.length ? `<nav class="crumbs" aria-label="${T('Breadcrumb')}">${crumbList.map(([l, h]) => h ? `<a href="${safeHref(h)}">${T(l)}</a>` : `<span>${T(l)}</span>`).join(icon('chevron-right'))}</nav>` : ''}
       <div class="page-head">
-        ${deep ? `<button type="button" class="iconbtn backbtn" data-back aria-label="${T('Back')}" title="${T('Back')}">${icon('arrow-left')}</button>` : ''}
         <div class="page-title"><h1>${T(p.title)}</h1>${p.sub ? `<p>${T(p.sub)}</p>` : ''}</div>
         ${actions ? `<div class="page-actions">${U.section(actions)}</div>` : ''}
-        ${PORTAL ? '' : `<span class="asof">${icon('calendar-clock')}${T(U.me.today)}</span>`}
-      </div>${sections.map(U.section).join('')}`;
+        ${PORTAL ? '' : datePicker(result)}
+      </div>${!PORTAL && result.asOf !== result.today ? `<div class="callout asofnote">${icon('info')}<p>${T({ k: 'Figures are calculated as of {d}. Recorded entries are unchanged, and any action you take applies today.', p: { d: dayLabel(result.asOf) } })}</p><button type="button" class="btn small ghost" data-asofclear>${T('Back to today')}</button></div>` : ''}${sections.map(U.section).join('')}`;
     document.title = t(p.title) + ' · APMS';
+    document.body.dataset.page = page;
+    if (page === 'myapps') applicationTools(view);
     if (moved) window.scrollTo(0, 0);
     shownHash = location.hash;
     U.drawMaps(view);
+    if (page === 'today' && myQueue().length) view.querySelector('.kpis').insertAdjacentHTML('afterend', `<div class="callout"><p>${T({ k: '{n} captures waiting to be sent', p: { n: myQueue().length } })}</p></div>`);
+    sendQueue();
     view.querySelectorAll('[data-sim]').forEach(simulate);
     view.querySelectorAll('form[data-form]').forEach(applyShowIf);
     startCountdowns(view);
   }
+
+  function applicationTools(view) {
+    view.querySelector('.page-head').insertAdjacentHTML('afterend', `<label class="searchbox appsearch">${icon('search')}<input type="search" data-appsearch placeholder="${T('Search')}" aria-label="${T('Search')}"></label>`);
+    // only offered when the server allows this person to apply
+    if (view.querySelector('.page-actions [href="#/apply"]')) view.insertAdjacentHTML('beforeend', `<a class="fab" href="#/apply" aria-label="${T('New application')}" title="${T('New application')}">${icon('plus')}</a>`);
+  }
+  document.addEventListener('input', e => {
+    if (!e.target.matches('[data-appsearch]')) return;
+    const q = e.target.value.trim().toLowerCase();
+    $('view').querySelectorAll('.appcard').forEach(c => { c.hidden = !c.textContent.toLowerCase().includes(q); });
+  });
 
   function startCountdowns(view) {
     const els = view.querySelectorAll('[data-countdown]');
@@ -388,8 +461,9 @@
     if (hit('[data-lang]')) { const lang = hit('[data-lang]').dataset.lang; if (lang === U.lang) return; U.setLang(lang); return render(); }
     if (hit('[data-font]')) { document.documentElement.classList.toggle('large'); return; }
     if (hit('[data-menu]')) return toggleMenu();
-    if (hit('[data-closesheet]')) return toggleSheet(false);
-    if (hit('.sheet a, .sheet [data-help], .sheet [data-logout], .sheet [data-switch]')) toggleSheet(false);
+    if (hit('.bottomnav a')) toggleSheet(false);
+    if (hit('.sheet a, .sheet [data-help], .sheet [data-logout], .sheet [data-switch], .sheet [data-persona]')) toggleSheet(false);
+    if (hit('[data-searchtoggle]')) { if (document.body.classList.toggle('search-open')) root.querySelector('#search input').focus(); return; }
     if (hit('[data-close]') || hit('.sidebar a')) document.body.classList.remove('menu-open');
     if (hit('[data-group]')) { const b = hit('[data-group]'), g = b.dataset.group, closed = !b.parentElement.classList.contains('closed'); if (closed) closedGroups.add(g); else closedGroups.delete(g); b.parentElement.classList.toggle('closed', closed); b.setAttribute('aria-expanded', !closed); return; }
     if (hit('[data-help]')) { $('help').hidden = !$('help').hidden; return; }
@@ -400,9 +474,9 @@
     if (hit('[data-switch]')) { closeMenus(); return runAction('switchAccount', {}); }
     if (hit('[data-reveal]')) { const b = hit('[data-reveal]'), input = b.parentElement.querySelector('input'), show = input.type === 'password'; input.type = show ? 'text' : 'password'; b.setAttribute('aria-pressed', show); return; }
     if (hit('[data-sendotp]')) return sendOtp(hit('[data-sendotp]'));
-    if (hit('[data-logout]')) return signOut();
-    if (hit('[data-back]')) return history.back();
+    if (hit('[data-logout]')) { sessionStorage.removeItem('apms.asof'); return signOut(); }
     if (hit('[data-print]')) return window.print();
+    if (hit('[data-mback]')) return goBack();
     if (hit('[data-tab]')) return selectTab(hit('[data-tab]'));
     if (hit('[data-kpiview]')) return U.showKpis(hit('[data-kpiview]'));
     if (hit('summary')) { setTimeout(() => U.drawMaps(root), 0); return; }
@@ -561,11 +635,38 @@
     if (params.location === 'gps') {
       try {
         const pos = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { timeout: 10000 }));
-        params.lat = pos.coords.latitude; params.lng = pos.coords.longitude;
+        params.lat = pos.coords.latitude; params.lng = pos.coords.longitude; params.accuracy = pos.coords.accuracy;
+        toast(t({ k: 'GPS accuracy: ±{n} m', p: { n: Math.round(pos.coords.accuracy) } }));
       } catch { return toast('Location not available. Choose a simulated location (demo).', true); }
     }
+    if (spec.action === 'capture' && !navigator.onLine) return keepCapture(params);
     runAction(spec.action, params, spec.confirm && spec.submit);
   });
+
+  // ---------- field captures made without a connection wait on the phone and are sent later ----------
+  const QUEUE = 'apms.queue';
+  const queued = () => { try { return JSON.parse(localStorage.getItem(QUEUE)) || []; } catch { return []; } };
+  const myQueue = () => queued().filter(x => U.me && x.who === U.me.user.name);
+  function keepCapture(params) {
+    try { localStorage.setItem(QUEUE, JSON.stringify([...queued(), { who: U.me.user.name, key: Date.now() + '-' + Math.random(), params }])); }
+    catch { return toast('This phone has no room to save the capture.', true); }
+    toast('Saved on this phone. It will be sent when you are online.');
+  }
+  let sending = false;
+  async function sendQueue() {
+    if (sending || !navigator.onLine || !myQueue().length) return;
+    sending = true;
+    for (const item of myQueue()) {
+      try { await call('/api/action', { name: 'capture', params: item.params }); toast('A saved capture was sent.'); }
+      catch (e) {
+        if (!e.status || e.status === 401) break; // still offline or signed out: keep it
+        toast(t(e.message), true);
+      }
+      localStorage.setItem(QUEUE, JSON.stringify(queued().filter(x => x.key !== item.key)));
+    }
+    sending = false;
+  }
+  window.addEventListener('online', sendQueue);
 
   const tip = $('tip');
   const showTip = e => {
@@ -579,6 +680,18 @@
   };
   document.addEventListener('mouseover', showTip);
   document.addEventListener('focusin', showTip);
+  // text cut short by the truncation rule in styles.css: full text on hover, tap to expand
+  const CLIPPED = '.tbl td li, .tbl td:not(.actions), .alert-text small, .alert-text, :not(.kpiboard) > .kpis .kpi small, .tile p, .vcard h2, .vcard > p, .board a b, .board small, .docitem-file span';
+  const isClipped = el => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+  document.addEventListener('mouseover', e => {
+    const el = e.target.closest && e.target.closest(CLIPPED);
+    if (el && isClipped(el)) el.title = el.innerText.trim();
+  });
+  document.addEventListener('click', e => {
+    if (e.target.closest('a, button, label, input, select')) return;
+    const el = e.target.closest(CLIPPED);
+    if (el && (el.classList.contains('expanded') || isClipped(el))) el.classList.toggle('expanded');
+  });
   window.addEventListener('hashchange', () => render());
 
   (async function start() {

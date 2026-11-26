@@ -16,13 +16,13 @@
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   let spec = null, view = null; // view: { map, ... }
 
-  const html = s => `<section class="card wb" data-wb>
-    <div class="wb-trail" data-trail></div>
+  const html = s => `<section class="card wb ${s.compact ? 'compact' : ''}" data-wb>
+    <div class="wb-head"><div class="wb-trail" data-trail></div>
+    ${s.money ? `<div class="legend wb-legend">${Object.entries(COLOUR).map(([n, c]) => `<span><i style="background:${c}"></i>${T(n)}</span>`).join('')}</div>` : ''}</div>
     <div class="wb-body">
       <aside class="wb-side"><label class="searchbox">${icon('search')}<input type="search" data-wbsearch></label><div class="wb-list" data-wblist></div></aside>
       <div class="wb-stage"><div class="wb-map" data-wbmap></div><div class="wb-info" data-wbinfo hidden></div></div>
-    </div>
-    ${s.money ? `<div class="legend wb-legend">${Object.entries(COLOUR).map(([n, c]) => `<span><i style="background:${c}"></i>${T(n)}</span>`).join('')}</div>` : ''}</section>`;
+    </div></section>`;
 
   const dName = id => (spec.districts.find(d => d.id === id) || {}).name || '';
   const inDistrict = id => spec.mandis.filter(m => m.d === id);
@@ -55,7 +55,7 @@
     info.innerHTML = mandi
       ? `<b>${T(mandi.name)}</b><small>${T({ k: 'Category {c}', p: { c: mandi.cat } })}${spec.money ? ' · ' + T(mandi.perf) : ''}</small>
          <p>${T({ k: 'Occupancy {o}%', p: { o: mandi.occ } })}${spec.money ? ' · ' + T({ k: 'Collection {c}%', p: { c: mandi.col } }) : ''}<br>${T({ k: 'Vacant stalls: {n}', p: { n: mandi.vacant } })}</p>
-         <a class="btn small" href="${safeHref(mandi.href)}">${T('Open Mandi')}${icon('arrow-right')}</a> <button type="button" class="btn small ghost" data-wbgo="district">${T('Back to district')}</button>`
+         <a class="btn small" href="${safeHref(mandi.href)}">${T('Open Mandi')}${icon('arrow-right')}</a> ${U.directions(mandi.lat, mandi.lng)}`
       : `<b>${T(d.name)}</b><small>${T({ k: '{n} Mandis', p: { n: d.count } })}</small>
          <p>${T({ k: 'Occupancy {o}%', p: { o: d.occ } })}${spec.money ? ' · ' + T({ k: 'Collection {c}%', p: { c: d.col } }) : ''}</p>`;
     info.classList.remove('in'); void info.offsetWidth; info.classList.add('in');
@@ -94,7 +94,7 @@
       const on = mandi && mandi.id === m.id;
       const pin = L.marker([m.lat, m.lng], {
         keyboard: true, title: t(m.name), alt: t(m.name),
-        icon: L.divIcon({ className: 'wb-pin-box', iconSize: [30, 38], iconAnchor: [15, 36], html: `<span class="wb-pin ${on ? 'on' : ''}" style="--c:${dot(m)};animation-delay:${still() || mandi ? 0 : 500 + i * 70}ms"><i></i></span>` })
+        icon: U.pin(dot(m), { A: 30, B: 26, C: 22 }[m.cat] || 26, on, still() || mandi ? 0 : 500 + i * 70)
       }).addTo(pins);
       pin.bindTooltip(esc(t(m.name)), { direction: 'top', offset: [0, -32], permanent: on });
       pin.on('click', () => choose(district, m.id));
@@ -117,12 +117,14 @@
 
   function paint() {
     const { map, layers, mask, satellite, mandi } = view;
+    const aerial = view.satelliteOn();
     Object.entries(layers).forEach(([id, layer]) => layer.setStyle(style(id)));
     if (view.district) layers[view.district].bringToFront();
     mask.setStyle({ fillOpacity: mandi ? 0 : 0.86 });
     // the satellite picture fades in as the camera arrives at a Mandi
-    satellite.setOpacity(mandi ? 1 : 0);
-    if (mandi && !map.hasLayer(satellite)) satellite.addTo(map);
+    satellite.setOpacity(aerial ? 1 : 0);
+    if (aerial && !map.hasLayer(satellite)) satellite.addTo(map);
+    view.showBase();
     markers();
   }
 
@@ -139,7 +141,7 @@
     panel();
     filterTable();
     // remember the district in the address so a reload or language change keeps it
-    history.replaceState(null, '', '#/mandis' + (view.district ? '/' + view.district : ''));
+    if (!spec.compact) history.replaceState(null, '', '#/' + (spec.base || 'mandis') + (view.district ? '/' + view.district : ''));
   }
 
   function start(root) {
@@ -167,6 +169,10 @@
     let all = null;
     Object.values(layers).forEach(l => { all = all ? all.extend(l.getBounds()) : L.latLngBounds(l.getBounds().getSouthWest(), l.getBounds().getNorthEast()); });
     Object.assign(view, { map, satellite, mask, layers, all, pins: L.layerGroup().addTo(map) });
+    const current = view;
+    current.satelliteOn = () => current.base === undefined ? !!current.mandi : current.base;
+    current.showBase = U.mapSwitch(map, current.satelliteOn, on => { current.base = on; paint(); });
+    U.mapReset(map, () => choose(''));
     map.fitBounds(all, { padding: [24, 24], animate: false });
     paint();
     panel();

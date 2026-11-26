@@ -4,7 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { open, TODAY, date } = require('./lib/db');
+const { open, TODAY, date, asOf } = require('./lib/db');
 const policy = require('./lib/policy');
 const actions = require('./lib/actions');
 const importer = require('./lib/importer');
@@ -224,8 +224,9 @@ function createServer(stateFile, options = {}) {
       if (!Object.hasOwn(PAGES, name) || !Object.hasOwn(policy.PAGES, name)) throw new Fail(404, 'Page not found.');
       if (!policy.canOpen(user, name)) throw new Fail(403, 'Your role does not include this screen.');
       const ctx = { db, user, sc: policy.scope(db, user) };
-      const page = PAGES[name](ctx, url.searchParams.get('arg') || '');
-      return send(res, 200, { page: policy.prune(page, user, a => actions.can(user, a)), unread: me(user).unread });
+      // department users may view a screen as of another date; applicants and occupants always see today
+      const [page, shown] = asOf(portal(user) ? '' : url.searchParams.get('asof') || '', day => [PAGES[name](ctx, url.searchParams.get('arg') || ''), day]);
+      return send(res, 200, { page: policy.prune(page, user, a => actions.can(user, a)), unread: me(user).unread, today: TODAY, asOf: shown });
     }
     if (req.method === 'POST' && route === 'action') {
       const body = await readBody(req);

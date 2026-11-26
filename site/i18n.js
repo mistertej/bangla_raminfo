@@ -150,10 +150,7 @@ Audit dashboard|নিরীক্ষা ড্যাশবোর্ড
 {d} district|{d} জেলা
 Your assigned Mandis|আপনার নির্দিষ্ট মান্ডি
 West Bengal · all 22 districts|পশ্চিমবঙ্গ · ২২টি জেলা
-Waiting for you|আপনার অপেক্ষায়
-Your queue is clear.|কোনো কাজ বাকি নেই।
-Today's work|আজকের কাজ
-For audit review|নিরীক্ষা পর্যালোচনার জন্য
+Needs action|পদক্ষেপ প্রয়োজন
 Alerts|সতর্কবার্তা
 Nothing needs attention.|মনোযোগ দেওয়ার কিছু নেই।
 Mandis|মান্ডি
@@ -1320,18 +1317,18 @@ Signed in as {name}|{name} হিসেবে প্রবেশ করেছে
 Open the map and look for red pins.|মানচিত্র খুলে লাল পিন দেখুন।
 Click a district, then a Mandi, then a stall.|জেলা, তারপর মান্ডি, তারপর স্টলে চাপুন।
 Export the demand, collection and balance report.|চাহিদা, আদায় ও বাকির প্রতিবেদন ডাউনলোড করুন।
-Clear the “Waiting for you” list first.|আগে “আপনার অপেক্ষায়” তালিকা শেষ করুন।
+Clear the “Needs action” list first.|আগে “পদক্ষেপ প্রয়োজন” তালিকা শেষ করুন।
 Confirm imported batches so they go live.|আমদানি করা ব্যাচ নিশ্চিত করে চালু করুন।
 Approve penalties, notices and allotment notices.|জরিমানা, নোটিস ও বরাদ্দ বিজ্ঞপ্তি অনুমোদন করুন।
 Change rates and thresholds in Rules & settings.|নিয়ম ও সেটিংসে হার ও সীমা বদলান।
-Start with “Today’s work”.|“আজকের কাজ” দিয়ে শুরু করুন।
+Start with the “Needs action” list.|“পদক্ষেপ প্রয়োজন” তালিকা দিয়ে শুরু করুন।
 Import district records and wait for state confirmation.|জেলার তথ্য আমদানি করে রাজ্যের নিশ্চিতকরণের অপেক্ষা করুন।
 Approve field photos and answer occupant requests.|ক্ষেত্র ছবি অনুমোদন করুন ও অনুরোধের উত্তর দিন।
 Publish vacant stalls for lottery or e-auction.|খালি স্টল লটারি বা ই-নিলামে প্রকাশ করুন।
 Pick a stall from Today.|আজকের তালিকা থেকে স্টল বেছে নিন।
 Take the photo while standing inside the Mandi.|মান্ডির ভিতরে দাঁড়িয়ে ছবি তুলুন।
 Answer the checks and submit for approval.|প্রশ্নের উত্তর দিয়ে অনুমোদনের জন্য জমা দিন।
-Open the review list on your dashboard.|ড্যাশবোর্ডের পর্যালোচনা তালিকা খুলুন।
+Open the “Needs action” list on your dashboard.|ড্যাশবোর্ডের “পদক্ষেপ প্রয়োজন” তালিকা খুলুন।
 Check waiver reasons, then mark them verified.|মকুবের কারণ দেখে যাচাইকৃত চিহ্নিত করুন।
 Use the audit log to see who changed what.|কে কী বদলেছেন তা নিরীক্ষা খাতায় দেখুন।
 Check the amount due on Home.|মূল পাতায় বকেয়া দেখুন।
@@ -1347,6 +1344,93 @@ The demo has reached its limit of accounts.|ডেমোতে অ্যাক�
 Register to apply or bid.|আবেদন বা দর দিতে নিবন্ধন করুন।
 Map|মানচিত্র
 Vacant stalls|খালি স্টল
+Mandi summary|মান্ডির সারসংক্ষেপ
+Rent status|ভাড়ার অবস্থা
+Below 50%|৫০% এর নিচে
+50 to 80%|৫০ থেকে ৮০%
+Above 80%|৮০% এর উপরে
+Has overdue rent|বকেয়া ভাড়া আছে
+No overdue rent|বকেয়া ভাড়া নেই
+Show only Mandis with|শুধু যেসব মান্ডিতে আছে
+Overdue rent|বকেয়া ভাড়া
+Expiring licence|মেয়াদ শেষের লাইসেন্স
+Encroachment|দখলদারি
+Nothing matches these filters.|এই ফিল্টারে কিছু মেলেনি।
+Showing {a} of {b} Mandis · {c} stalls|{b}টির মধ্যে {a}টি মান্ডি · {c}টি স্টল
+Choose the date to show|কোন তারিখের তথ্য দেখবেন বেছে নিন
+Back to today|আজকের তারিখে ফিরুন
+Figures are calculated as of {d}. Recorded entries are unchanged, and any action you take applies today.|{d} তারিখ অনুযায়ী হিসাব দেখানো হচ্ছে। নথিভুক্ত তথ্য অপরিবর্তিত, এবং আপনার যেকোনো কাজ আজকের তারিখে প্রযোজ্য।
+Walk through the lane|গলি ঘুরে দেখুন
+Sample scene, not a photo of this Mandi|নমুনা দৃশ্য, এই মান্ডির ছবি নয়
+Blocks {a} and {b}|ব্লক {a} ও {b}
+Block {a}|ব্লক {a}
+360° view. Drag or use the arrow keys to look around.|৩৬০° দৃশ্য। চারপাশ দেখতে টানুন বা তীর চিহ্ন কী ব্যবহার করুন।
+Drag to look around. Click a stall label for its details.|চারপাশ দেখতে টানুন। বিবরণের জন্য স্টলের নামে ক্লিক করুন।
+Turn left|বাঁয়ে ঘুরুন
+Turn right|ডানে ঘুরুন
+Zoom in|বড় করুন
+Zoom out|ছোট করুন
+Full screen|পূর্ণ পর্দা
+Sample view|নমুনা দৃশ্য
+This browser cannot show the 360° view. Use the stall list below.|এই ব্রাউজারে ৩৬০° দৃশ্য দেখা যায় না। নিচের স্টল তালিকা ব্যবহার করুন।
+Penalty master|জরিমানার তালিকা
+Offence|অপরাধ
+Basis|ভিত্তি
+Value|মান
+Add or change a penalty|জরিমানা যোগ বা পরিবর্তন করুন
+Percent per month|প্রতি মাসে শতাংশ
+Merging stalls|স্টল একত্রীকরণ
+Sub-letting|উপ-ভাড়া
+Change of trade|ব্যবসা পরিবর্তন
+Late rent|বিলম্বিত ভাড়া
+Market types|বাজারের ধরন
+Add a market type|বাজারের ধরন যোগ করুন
+That market type already exists.|এই বাজারের ধরন আগে থেকেই আছে।
+Link a merged or split stall|একত্রিত বা বিভক্ত স্টল যুক্ত করুন
+Other stall|অন্য স্টল
+Approved by the department?|দপ্তরের অনুমোদন আছে?
+Merged|একত্রিত
+Split|বিভক্ত
+These stalls are already linked.|স্টলগুলি আগে থেকেই যুক্ত।
+Merged or split stalls|একত্রিত বা বিভক্ত স্টল
+Recorded|নথিভুক্ত
+Approval|অনুমোদন
+Merged without approval|অনুমোদন ছাড়া একত্রিত
+Split without approval|অনুমোদন ছাড়া বিভক্ত
+Change the penalty master|জরিমানার তালিকা পরিবর্তন
+Add market types|বাজারের ধরন যোগ
+Link merged or split stalls|একত্রিত বা বিভক্ত স্টল যুক্ত করা
+GPS accuracy: ±{n} m|GPS নির্ভুলতা: ±{n} মি
+This phone has no room to save the capture.|ফোনে সংরক্ষণের জায়গা নেই।
+Saved on this phone. It will be sent when you are online.|ফোনে সংরক্ষিত। অনলাইনে এলে পাঠানো হবে।
+A saved capture was sent.|সংরক্ষিত ছবি পাঠানো হয়েছে।
+{n} captures waiting to be sent|{n}টি ছবি পাঠানোর অপেক্ষায়
+Slide to compare before and after|আগে ও পরে তুলনা করতে স্লাইড করুন
+Before|আগে
+After|পরে
+No earlier photo|আগের কোনো ছবি নেই
+Before and after: {id}|আগে ও পরে: {id}
+Encroachment case {id}|দখলদারি মামলা {id}
+Compare|তুলনা
+Inside Mandi · ±{n} m|মান্ডির ভিতরে · ±{n} মি
+Expires {d}|মেয়াদ শেষ {d}
+No documents on record.|কোনো নথি নেই।
+Paid till|পরিশোধিত পর্যন্ত
+Lat, long|অক্ষাংশ, দ্রাঘিমাংশ
+Photo history|ছবির ইতিহাস
+Risk score|ঝুঁকির স্কোর
+Allotments|বরাদ্দ
+Allotted on|বরাদ্দের তারিখ
+Rent due|বকেয়া ভাড়া
+Total due|মোট বকেয়া
+Nothing is due.|কোনো বকেয়া নেই।
+Occupied since|দখল শুরু
+No occupants.|কোনো দখলদার নেই।
+No past occupants recorded.|আগের কোনো দখলদার নেই।
+0–7 days|০–৭ দিন
+Street View imagery comes from Google and may not exist at this spot. Mandi locations are sample points, not surveyed coordinates.|রাস্তার ছবি Google থেকে আসে এবং এই স্থানে নাও থাকতে পারে। মান্ডির অবস্থান নমুনা, জরিপ করা নয়।
+Street View panorama|রাস্তার প্যানোরামা
+Open in Google Street View|Google Street View-তে খুলুন
 No vacant stalls.|কোনো খালি স্টল নেই।
 Dues|বকেয়া
 No overdue rent.|কোনো বকেয়া ভাড়া নেই।
