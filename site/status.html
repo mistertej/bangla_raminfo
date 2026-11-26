@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>APMS · Test page</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main style="max-width:560px;margin:48px auto;padding:0 16px">
+    <div class="card">
+      <h1>APMS is running</h1>
+      <p class="muted">Quick check of the local preview.</p>
+      <table>
+        <tbody>
+          <tr><td>Web server</td><td id="server">Checking…</td></tr>
+          <tr><td>Data layer</td><td id="data">Checking…</td></tr>
+          <tr><td>Map library (needs internet)</td><td id="map">Checking…</td></tr>
+        </tbody>
+      </table>
+      <p><a class="btn" href="/">Open the Admin Panel</a> <a class="btn ghost" href="/portal">Open the Applicant Portal</a></p>
+      <h2>Demo accounts</h2>
+      <table>
+        <tbody>
+          <tr><td>Secretary</td><td>9000000001</td></tr>
+          <tr><td>State Admin</td><td>9000000002</td></tr>
+          <tr><td>District Officer, Hooghly / Nadia</td><td>9000000003 / 9000000004</td></tr>
+          <tr><td>Field Officer</td><td>9000000005</td></tr>
+          <tr><td>Auditor</td><td>9000000006</td></tr>
+          <tr><td>Stall holder (Portal)</td><td>9000000007</td></tr>
+          <tr><td>Applicant (Portal)</td><td>9000000008</td></tr>
+        </tbody>
+      </table>
+      <p class="muted">Staff sign in with any 6-digit OTP. Portal demo password: Demo@1234</p>
+    </div>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    function show(id, ok, text) {
+      document.getElementById(id).innerHTML = '<span class="chip ' + (ok ? 'green' : 'red') + '">' + (ok ? '✓ ' : '✕ ') + text + '</span>';
+    }
+    fetch('/health').then(r => r.json()).then(j => {
+      show('server', j.status === 'ok', 'Responding');
+      show('data', j.mandis >= 186, j.districts + ' districts, ' + j.mandis + ' Mandis, ' + j.assets.toLocaleString('en-IN') + ' assets');
+    }).catch(() => { show('server', false, 'Not reachable'); show('data', false, 'Not reachable'); });
+    show('map', !!window.L, window.L ? 'Loaded' : 'Not loaded');
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+Photographs from Wikimedia Commons, resized and recompressed for this demo.
+auth-admin.jpg - India - Varanasi green peas - 2714.jpg - Jorge Royan - CC BY-SA 3.0
+auth-invite.jpg - Fryums Ooty Market Nilgiris Aug25 A7CR 07125.jpg - Timothy A. Gonsalves - CC BY-SA 4.0
+auth-applicant.jpg - Potato Bean Tomato Veg Stall Ooty Market Nilgiris Aug25 A7CR 07103.jpg - Timothy A. Gonsalves - CC BY-SA 4.0
+auth-register.jpg - Onions Veg Stall Ooty Market Nilgiris Aug25 A7CR 07102.jpg - Timothy A. Gonsalves - CC BY-SA 4.0
+auth-forgot.jpg - Pulses Red Chillies Ooty Market Nilgiris Aug25 A7CR 07122.jpg - Timothy A. Gonsalves - CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+https://creativecommons.org/licenses/by-sa/3.0/
