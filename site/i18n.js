@@ -65,8 +65,6 @@ Photos and inspections in assigned Mandis|নির্দিষ্ট মান�
 Review and verify, read only|পর্যালোচনা ও যাচাই, শুধু পড়া
 Pay rent, renew and raise requests|ভাড়া দিন, নবীকরণ করুন ও অনুরোধ জানান
 Apply and bid for vacant stalls|খালি স্টলের জন্য আবেদন ও দর দিন
-Secretary|সচিব
-State Admin|রাজ্য প্রশাসক
 District Officer|জেলা আধিকারিক
 Field Officer|ক্ষেত্র আধিকারিক
 Auditor|নিরীক্ষক
@@ -1345,6 +1343,18 @@ Register to apply or bid.|আবেদন বা দর দিতে নিব�
 Map|মানচিত্র
 Vacant stalls|খালি স্টল
 Mandi summary|মান্ডির সারসংক্ষেপ
+Mark all pending as eligible|অপেক্ষমাণ সব আবেদন যোগ্য করুন
+No applications are waiting for scrutiny.|যাচাইয়ের অপেক্ষায় কোনো আবেদন নেই।
+Mark all pending applications eligible|অপেক্ষমাণ সব আবেদন যোগ্য করা
+Go back to today to take actions.|কাজ করতে আজকের তারিখে ফিরুন।
+Figures are calculated as of {d}. Recorded entries are unchanged. Go back to today to take actions.|{d} তারিখ অনুযায়ী হিসাব দেখানো হচ্ছে। নথিভুক্ত তথ্য অপরিবর্তিত। কাজ করতে আজকের তারিখে ফিরুন।
+Read only|শুধু দেখা
+Total area (sq ft)|মোট এলাকা (বর্গফুট)
+Operational status|চালু অবস্থা
+Managing RMC|পরিচালনাকারী RMC
+Operational|চালু
+Partly operational|আংশিক চালু
+Category rule|শ্রেণি নিয়ম
 Rent status|ভাড়ার অবস্থা
 Below 50%|৫০% এর নিচে
 50 to 80%|৫০ থেকে ৮০%
@@ -1489,11 +1499,11 @@ Mismatch: expired on portal|অমিল: পোর্টালে মেয়�
 Renewed.|নবীকৃত।
 Eligible stalls renewed.|যোগ্য স্টল নবীকৃত।
 Escalation notice sent.|ভাড়া বৃদ্ধির নোটিস পাঠানো হয়েছে।
-Imported. Waiting for State Admin confirmation.|আমদানি হয়েছে। রাজ্য প্রশাসকের নিশ্চিতকরণের অপেক্ষায়।
+Imported. Waiting for Admin confirmation.|আমদানি হয়েছে। অ্যাডমিনের নিশ্চিতকরণের অপেক্ষায়।
 Batch confirmed. Records are live.|ব্যাচ নিশ্চিত। তথ্য চালু।
 Vacant space saved.|খালি জায়গা সংরক্ষিত।
 Submitted for approval.|অনুমোদনের জন্য জমা হয়েছে।
-Sent to State Admin for approval.|রাজ্য প্রশাসকের অনুমোদনের জন্য পাঠানো হয়েছে।
+Sent to Admin for approval.|অ্যাডমিনের অনুমোদনের জন্য পাঠানো হয়েছে।
 Notice issued.|নোটিস জারি হয়েছে।
 Penalty waived.|জরিমানা মকুব হয়েছে।
 Marked as verified.|যাচাইকৃত চিহ্নিত হয়েছে।
@@ -1536,7 +1546,7 @@ The file has no data rows.|ফাইলে কোনো তথ্য সার�
 There are no valid rows to import.|আমদানির মতো কোনো সঠিক সারি নেই।
 Import one district at a time.|একবারে একটি জেলা আমদানি করুন।
 Already processed.|আগেই নিষ্পন্ন।
-District approves photos. State Admin handles only escalated ones.|ছবি জেলা অনুমোদন করে। রাজ্য শুধু ঊর্ধ্বে পাঠানোগুলো দেখে।
+District approves photos. Admin handles only escalated ones.|ছবি জেলা অনুমোদন করে। রাজ্য শুধু ঊর্ধ্বে পাঠানোগুলো দেখে।
 Draw at least three points or enter the area.|অন্তত তিনটি বিন্দু দিন বা ক্ষেত্রফল লিখুন।
 Outside the Mandi boundary. Capture is blocked.|মান্ডির সীমানার বাইরে। ছবি নেওয়া বন্ধ।
 Take a photo first.|আগে ছবি তুলুন।
@@ -1555,7 +1565,7 @@ The auction is closed.|নিলাম বন্ধ।
 EMD already paid.|ইএমডি আগেই দেওয়া হয়েছে।
 Pay the EMD before bidding.|দর দেওয়ার আগে ইএমডি দিন।
 Bid is below the minimum.|দর ন্যূনতমের নিচে।
-Only the State Admin can message all applicants.|সব আবেদনকারীকে বার্তা শুধু রাজ্য প্রশাসক পাঠাতে পারেন।
+Only the Admin can message all applicants.|সব আবেদনকারীকে বার্তা শুধু অ্যাডমিন পাঠাতে পারেন।
 You cannot deactivate yourself.|নিজেকে নিষ্ক্রিয় করা যাবে না।
 Choose a district.|একটি জেলা বেছে নিন।
 Assign at least one Mandi of that district.|সেই জেলার অন্তত একটি মান্ডি দিন।
@@ -1574,6 +1584,8 @@ No location: placed at the Mandi centre, to be verified|অবস্থান �
 Bad date: {f}|ভুল তারিখ: {f}
 `;
 const SETTINGS = `
+category.aMinStalls|Category A: minimum stalls|শ্রেণি A: ন্যূনতম স্টল
+category.bMinStalls|Category B: minimum stalls|শ্রেণি B: ন্যূনতম স্টল
 rent.dueDay|Rent due day of month|মাসের ভাড়া দেওয়ার শেষ দিন
 rent.lateFeePctPerMonth|Late fee % per month|মাসিক বিলম্ব ফি %
 rent.escalationPct|Rent escalation %|ভাড়া বৃদ্ধি %

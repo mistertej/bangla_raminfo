@@ -1,10 +1,10 @@
 # APMS: End-to-End Application Scenario
 
-One system, one set of records, two experiences, seven personas. The question it answers at any time: **who occupies what, under which terms, and until when?**
+One system, one set of records, two experiences, six personas. The question it answers at any time: **who occupies what, under which terms, and until when?**
 
 | Experience | Address | Who uses it |
 |---|---|---|
-| Admin Panel | `http://localhost:3000/` | Secretary, State Admin, District Officer, Field Officer, Auditor |
+| Admin Panel | `http://localhost:3000/` | Admin, District Officer, Field Officer, Auditor |
 | Applicant Portal | `http://localhost:3000/portal` | Applicant, Occupant (stall holder) |
 
 ## 1. How the records connect
@@ -32,9 +32,9 @@ flowchart LR
 
 | Step | Admin Panel | Applicant Portal |
 |---|---|---|
-| 1 | Excel Import, State Admin confirms; Mandi Management; Asset & Stall Registry | |
+| 1 | Excel Import, Admin confirms; Mandi Management; Asset & Stall Registry | |
 | 2 | Field Verification: photos approved, encroachments opened | |
-| 3 | Vacancies: create a notice; State Admin approves if the workflow requires it | |
+| 3 | Vacancies: create a notice; Admin approves if the workflow requires it | |
 | 4 | | Register, set up profile, browse Vacancies |
 | 5 | | Apply in four steps with documents, or pay EMD and bid |
 | 6 | Applications: check documents, mark eligible or not | My Applications shows progress |
@@ -53,11 +53,11 @@ flowchart LR
 | Operations | Vacancies, Applications, Lottery & E-Auction, Risk & Enforcement, Notices & Messaging, Repair Priority, Mandi 360° View |
 | Administration | User Management, Role & Permission Management, Reports & Analytics, Audit Trail, Excel Import, Settings & Rules, Phase Plan & Roadmap |
 
-The State Admin sees all of it. Every other role sees the subset it is allowed. Vacant land sits inside Field Verification, messaging inside Notices & Messaging, and the roadmap inside Phase Plan & Roadmap, so nothing is duplicated.
+The Admin sees all of it. Every other role sees the subset it is allowed. Vacant land sits inside Field Verification, messaging inside Notices & Messaging, and the roadmap inside Phase Plan & Roadmap, so nothing is duplicated.
 
 ## 4. Roles and permissions
 
-- The seven personas are fixed templates. A template decides the data scope (state, district, assigned Mandis, own records).
+- The six personas are fixed templates. A template decides the data scope (state, district, assigned Mandis, own records).
 - A **custom role** starts from an internal template and can only **narrow** it: choose modules to view and actions to allow. It can never exceed the template.
 - The server checks every page, action and file download, and removes buttons, forms and links the role may not use.
 - Staff are **invited**: a single-use link, valid for 7 days, activates the account.

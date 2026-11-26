@@ -131,11 +131,13 @@
       default: return wrap(`<input id="${id}" type="${['number', 'date'].includes(f.type) ? f.type : 'text'}" step="any" name="${esc(f.name)}" value="${val}" ${rule ? `data-rule="${rule}" inputmode="numeric" maxlength="${rule === 'otp' ? 6 : 10}"` : ''} ${req}>`);
     }
   }
+  const demoButton = () => `<button type="button" class="demofill" data-demofill>${icon('sparkles')}<span>${T('Fill demo data')}</span></button>`;
   function form(s) {
     const i = S.forms.push(s) - 1;
     const body = `<form data-form="${i}" novalidate ${s.anchor ? `id="${esc(s.anchor)}"` : ''}><div class="fields">${s.fields.map(f => fieldHtml(f, i)).join('')}</div><div class="form-actions"><button class="btn" type="submit">${T(s.submit)}</button></div></form>`;
-    const extra = s.action === 'saveProfile' ? `<button type="button" class="demofill" data-demofill>${icon('sparkles')}<span>${T('Fill demo data')}</span></button>` : '';
-    return s.collapsed ? `<details class="card fold"><summary>${icon('chevron-right')}<span>${T(s.title)}</span></summary>${body}</details>` : card(s.title, body, '', '', extra);
+    const empty = f => f.type !== 'polygon' && f.type !== 'camera' && (f.value === undefined || f.value === '');
+    const extra = s.action === 'saveProfile' || s.fields.some(empty) ? demoButton() : '';
+    return s.collapsed ? `<details class="card fold"><summary>${icon('chevron-right')}<span>${T(s.title)}</span></summary>${extra}${body}</details>` : card(s.title, body, '', '', extra);
   }
 
   // ---------- everything else ----------
@@ -224,7 +226,7 @@
   };
   RENDER.wizard = s => {
     const i = S.forms.push({ ...s, fields: s.steps.flatMap(x => x.fields), confirm: false, args: {} }) - 1;
-    const demo = s.demofill ? `<button type="button" class="demofill" data-demofill>${icon('sparkles')}<span>${T('Fill demo data')}</span></button>` : '';
+    const demo = demoButton();
     return `<section class="card wizard" data-wizard>${demo}<ol class="steps">${s.steps.map((x, n) => `<li class="${n ? '' : 'now'}"><span>${n + 1}</span>${T(x.title)}</li>`).join('')}</ol>
       <form data-form="${i}" novalidate>${s.steps.map((x, n) => `<div class="wstep" data-step="${n}" ${n ? 'hidden' : ''}><h2>${T(x.title)}</h2>${x.note ? `<p class="note">${T(x.note)}</p>` : ''}${x.review ? '<div class="review" data-review></div>' : ''}<div class="fields">${x.fields.map(f => fieldHtml(f, i)).join('')}</div></div>`).join('')}
         <div class="form-actions"><button type="button" class="btn ghost" data-wprev hidden>${icon('arrow-left')}${T('Back')}</button><button type="button" class="btn" data-wnext>${T('Continue')}${icon('arrow-right')}</button><button type="submit" class="btn" data-wsubmit hidden>${T(s.submit)}</button></div></form></section>`;
@@ -336,6 +338,35 @@
     control.addTo(map);
     return show;
   };
+  /* the same West Bengal base as the Mandi Overview map: outside the state washed out, districts outlined and tinted */
+  U.stateBase = (map, districts, onPick) => {
+    const shapes = window.WB_DISTRICTS;
+    if (!shapes) return;
+    const colour = { 'Performing': '#16A34A', 'Needs attention': '#F59E0B', 'Non-performing': '#DC2626' };
+    const world = [[-85, -180], [-85, 180], [85, 180], [85, -180]];
+    const mask = L.polygon([world, ...Object.values(shapes).flat()], { stroke: false, fillColor: '#EEF3FB', fillOpacity: 0.86, interactive: false, fillRule: 'evenodd' }).addTo(map);
+    const layers = Object.entries(shapes).map(([id, rings]) => {
+      const known = (districts || []).find(d => d.id === id), fill = known && known.perf ? 0.34 : 0.18;
+      const layer = L.polygon(rings.map(r => [r]), { color: '#fff', weight: 1.5, fillColor: known && known.perf ? colour[known.perf] : '#2F6FD6', fillOpacity: fill, smoothFactor: 0.6, interactive: !!onPick }).addTo(map);
+      if (known) layer.bindTooltip(esc(t(known.name)), { sticky: true });
+      if (onPick) layer.on('click', () => onPick(id));
+      return { layer, fill };
+    });
+    // close up, at stall level, the picture underneath is what matters
+    map.on('zoomend', () => {
+      const close = map.getZoom() >= 13;
+      mask.setStyle({ fillOpacity: close ? 0 : 0.86 });
+      layers.forEach(x => x.layer.setStyle({ opacity: close ? 0 : 1, fillOpacity: close ? 0 : x.fill }));
+    });
+    map.attributionControl.addAttribution(t('Boundaries: geoBoundaries (ODbL)'));
+  };
+  /** tapping a district on the GIS map chooses it in the District filter */
+  const pickDistrict = id => {
+    const select = document.querySelector('[data-gis="d"]');
+    if (!select || ![...select.options].some(o => o.value === id)) return;
+    select.value = id;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  };
   U.drawMaps = root => {
     root.querySelectorAll('[data-map]').forEach(el => {
       if (el.closest('[hidden]') || el.closest('details:not([open])')) return;
@@ -349,6 +380,7 @@
       const street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' });
       const aerial = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imagery © Esri' });
       (entry.spec && entry.spec.satellite ? aerial : street).addTo(map);
+      U.stateBase(map, entry.spec && entry.spec.districts, entry.spec && entry.spec.fill ? pickDistrict : null);
       U.mapSwitch(map, () => map.hasLayer(aerial), on => { map.removeLayer(on ? street : aerial); (on ? aerial : street).addTo(map); });
       if (entry.polygon) {
         const f = entry.polygon, input = el.parentElement.querySelector('input[type=hidden]');

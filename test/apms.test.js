@@ -9,7 +9,7 @@ const policy = require('../lib/policy');
 
 const file = path.join(os.tmpdir(), 'apms-test-' + process.pid + '.json');
 let server, base, db;
-const USERS = { SEC: 'U-SEC', SA: 'U-SA', DO: 'U-DO-HGL', NAD: 'U-DO-NAD', FO: 'U-FO-HGL', AUD: 'U-AUD', OCC: 'U-OCC', APP: 'U-APP' };
+const USERS = { SA: 'U-SA', DO: 'U-DO-HGL', NAD: 'U-DO-NAD', FO: 'U-FO-HGL', AUD: 'U-AUD', OCC: 'U-OCC', APP: 'U-APP' };
 const cookie = {};
 const A102 = 'HGL-KB03-A-102', B107 = 'HGL-KB03-B-107';
 const PDF = 'data:application/pdf;base64,' + Buffer.from('%PDF-1.4 demo identity proof').toString('base64');
@@ -71,15 +71,15 @@ test('every page outside a role is refused', async () => {
 });
 
 test('view-only and field roles cannot change money or records', async () => {
-  for (const who of ['SEC', 'AUD', 'FO', 'APP', 'OCC']) await denied(act(who, 'recordPayment', { assetId: A102 }));
-  for (const who of ['SEC', 'AUD']) {
+  for (const who of ['AUD', 'FO', 'APP', 'OCC']) await denied(act(who, 'recordPayment', { assetId: A102 }));
+  for (const who of ['AUD']) {
     await denied(act(who, 'vacate', { assetId: A102, reason: 'x' }));
     await denied(act(who, 'raiseNotice', { assetId: B107, step: 1, reason: 'x' }));
   }
   await denied(act('DO', 'saveSettings', { 'rent.dueDay': '12' }));
   await denied(act('DO', 'confirmBatch', { id: 'x' }));
-  const sec = JSON.stringify((await ok(page('SEC', 'asset', B107))).page);
-  assert.ok(!sec.includes('"type":"form"') && !sec.includes('"action"'), 'Secretary sees no forms or action buttons');
+  const sec = JSON.stringify((await ok(page('AUD', 'asset', B107))).page);
+  assert.ok(!sec.includes('"type":"form"') && !sec.includes('"action"'), 'a view-only role sees no forms or action buttons');
 });
 
 test('district officers see and change only their own district', async () => {
@@ -142,7 +142,7 @@ test('enforcement: approval, acknowledgement, waiver, auditor verification', asy
   assert.ok(db.s.audit.some(e => e.entity === 'Waiver verification'));
 });
 
-test('import: 3 errors, 2 duplicates, hidden until the State Admin confirms', async () => {
+test('import: 3 errors, 2 duplicates, hidden until the Admin confirms', async () => {
   const csv = (await req('DO', '/api/sample.csv')).text;
   const v = (await ok(act('DO', 'previewImport', { csv }))).preview;
   assert.equal(v.rows.filter(r => r.errors.length).length, 3);
@@ -170,7 +170,7 @@ test('application to licence: profile, documents, scrutiny, draw, e-sign, licenc
   const doc = db.s.files.find(x => x.applicationId === mine.id);
   assert.equal((await req('APP', '/api/file?id=' + doc.id)).status, 200);
   assert.equal((await req('DO', '/api/file?id=' + doc.id)).status, 200);
-  for (const who of ['NAD', 'FO', 'OCC', 'SEC']) assert.equal((await req(who, '/api/file?id=' + doc.id)).status, 403, who);
+  for (const who of ['NAD', 'FO', 'OCC']) assert.equal((await req(who, '/api/file?id=' + doc.id)).status, 403, who);
   assert.equal((await req(null, '/api/file?id=' + doc.id)).status, 401);
   assert.ok((await page('DO', 'applications')).text.includes(mine.id));
   await ok(page('DO', 'application', mine.id));
@@ -304,7 +304,7 @@ test('custom roles narrow a template and are enforced on pages and actions', asy
   const roleId = made.goto.split('/')[1];
   await ok(page('SA', 'role', roleId));
   // asking for more than the template allows is dropped
-  await ok(act('SA', 'saveRole', { id: roleId, modules: ['dashboard', 'assets', 'rent', 'users', 'nonsense'], actions: ['recordPayment', 'saveSettings', 'addUser', 'vacate'] }));
+  await ok(act('SA', 'saveRole', { id: roleId, modules: ['dashboard', 'assets', 'rent', 'roles', 'nonsense'], actions: ['recordPayment', 'saveSettings', 'addUser', 'vacate'] }));
   const role = db.s.roles.find(r => r.id === roleId);
   assert.deepEqual(role.modules, ['dashboard', 'assets', 'rent']);
   assert.deepEqual(role.actions.sort(), ['recordPayment', 'vacate']);
@@ -360,7 +360,7 @@ test('Excel import and approval workflow settings', async () => {
 
 test('role cards open demo accounts only; real accounts need their own sign-in', async () => {
   const cards = (await req(null, '/api/accounts')).json;
-  assert.equal(cards.length, 8);
+  assert.equal(cards.length, 7);
   assert.equal((await req(null, '/api/login', { userId: 'U-SA', otp: '123456' })).status, 200);
   assert.equal((await req(null, '/api/login', { userId: 'U-SA' })).status, 401, 'OTP still required');
   const real = db.s.users.filter(u => !u.demo && u.active);

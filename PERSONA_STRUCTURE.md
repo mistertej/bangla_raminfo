@@ -1,6 +1,6 @@
 # APMS: Persona, Dashboard, Navigation and User-Flow Structure
 
-Status: **implemented**. This is the analysis written before the build, so its "current app" and "decisions needed" sections describe the earlier version. See `APPLICATION_SCENARIO.md` for what is built now.
+Status: **implemented**. This is the analysis written before the build, so its "current app" and "decisions needed" sections describe the earlier version. The former Secretary and State Admin personas are now one, **Admin**; sections 1 to 3 reflect this, while sections 4 to 6 keep the original wording. See `APPLICATION_SCENARIO.md` for what is built now.
 
 Sources: `Ref/Asset Mangament - WB.md` (roles §6, requirements §8, journeys §10, screens Part 4, demo script Part 5), the 10-page deck, `Asset Management.png`, and the current app in `site/`.
 
@@ -8,51 +8,31 @@ Screen codes (A1, B3, C2, D1) are the ones in the spec's Part 4. No new modules 
 
 Items marked **(proposed)** are not defined in the spec and need your approval.
 
-## 1. The seven personas at a glance
+## 1. The six personas at a glance
 
 | # | Persona | Demo user | Data scope | Nature of access | Device |
 |---|---|---|---|---|---|
-| 1 | Secretary / Executive | Abhinav Chandra | All 22 districts, incl. financials | View only | Desktop |
-| 2 | State Admin (Directorate / Board) | Director's Office | All districts | Full control, rules, users, approvals | Desktop |
-| 3 | District Officer (RMC) | Subhasis Ghosh (Hooghly), Mitali Sen (Nadia) | Own district | Day-to-day data entry and action | Desktop, Android |
-| 4 | Field / Inspection Officer | Arup Mondal | Assigned Mandis (HGL-KB01 to 03) | Capture and verify | Mobile |
-| 5 | Auditor | Audit Cell | All, read only | Review and verify | Desktop |
-| 6 | Occupant / Stall holder | Ramesh Saha | Own stalls | Pay, renew, upload, request | Mobile, Bengali first |
-| 7 | Applicant / Bidder (public) | Pampa Das (SHG) | Public vacancy data and own applications | Register, apply, bid | Mobile |
+| 1 | Admin (Directorate / Board) | Director's Office | All 22 districts, incl. financials | Full control, rules, users, approvals | Desktop |
+| 2 | District Officer (RMC) | Subhasis Ghosh (Hooghly), Mitali Sen (Nadia) | Own district | Day-to-day data entry and action | Desktop, Android |
+| 3 | Field / Inspection Officer | Arup Mondal | Assigned Mandis (HGL-KB01 to 03) | Capture and verify | Mobile |
+| 4 | Auditor | Audit Cell | All, read only | Review and verify | Desktop |
+| 5 | Occupant / Stall holder | Ramesh Saha | Own stalls | Pay, renew, upload, request | Mobile, Bengali first |
+| 6 | Applicant / Bidder (public) | Pampa Das (SHG) | Public vacancy data and own applications | Register, apply, bid | Mobile |
 
 **Common to all:** one login (A0), one header (department branding, EN/বাংলা, notifications bell, role switcher for the demo), one footer, one set of records. The role decides the landing screen, menu, data and buttons.
 
 ## 2. Persona detail
 
-### 2.1 Secretary / Executive
+### 2.1 Admin
 
-**Responsibilities and access:** final decision-maker; wants a financial view of all Mandis. Reads everything. No create, edit or delete. The spec mentions "approve policy items (optional)", but the permission table gives no approve right.
+**Responsibilities and access:** final decision-maker who also runs the system for the state. Wants a financial view of all Mandis. Full create/edit/delete, rules and thresholds, users, approvals, publishing lotteries and auctions, confirming imported data.
 
 **Dashboard (A1, state view)**
-- Money first **(proposed order)**: monthly demand, collected, collection %, outstanding.
+- Money: monthly demand, collected, collection %, outstanding.
 - Estate: Mandis, total assets, occupied, vacant, occupancy %.
 - Exceptions: renewals due in 30 days, Red-tier occupants, encroachment cases, photo refresh overdue.
-- Mini map, district league table, 12-month collection and occupancy trends, alerts panel.
-
-**Navigation:** Dashboard · GIS map · Mandis · Occupants · Rent & collections · Reports · Audit log · Settings (read) · Roadmap · Phase plan
-
-**Journey** (journey 2)
-1. Log in and see state totals.
-2. Open the map and spot red (non-performing) pins.
-3. Click a district, then a Mandi, then a stall record.
-4. Check dues, outstanding and risk.
-5. Export the demand-collection-balance report.
-6. Review the roadmap view.
-
-**Key actions:** drill down, filter, export. Nothing that changes data.
-
-### 2.2 State Admin
-
-**Responsibilities and access:** runs the system for the state. Full create/edit/delete, rules and thresholds, users, approvals, publishing lotteries and auctions, confirming imported data.
-
-**Dashboard (A1, state view)**
-- Same tiles, map, league table and trends as the Secretary.
-- "Waiting for you" queue on top **(proposed layout)**: import batches to confirm, penalties and notices to approve, lotteries and auctions to approve or publish, escalated alerts (unresolved 15 days), photos to review.
+- District league table, 12-month collection and occupancy trends, alerts panel.
+- "Waiting for you" queue **(proposed layout)**: import batches to confirm, penalties and notices to approve, lotteries and auctions to approve or publish, escalated alerts (unresolved 15 days), photos to review.
 
 **Navigation (grouped, grouping is proposed)**
 
@@ -74,8 +54,9 @@ Items marked **(proposed)** are not defined in the spec and need your approval.
 4. Publish an allotment notice; oversee lottery or auction and results.
 5. Maintain rules, penalty master and users.
 6. Broadcast messages and check the audit log.
+7. Review state totals, spot non-performing Mandis on the map, and export the demand-collection-balance report.
 
-### 2.3 District Officer
+### 2.2 District Officer
 
 **Responsibilities and access:** primary daily user. Creates and updates assets, occupants, licences and rent in own district; imports Excel; raises notices; approves level-1 penalties and geo-photos; runs lotteries with state approval. Sees only own district. Edits own Mandi details but cannot create or delete Mandis. Settings are read only.
 
@@ -84,7 +65,7 @@ Items marked **(proposed)** are not defined in the spec and need your approval.
 - Mandi list with assets, occupants, paid, vacant (replaces the district league table).
 - "Today's work" **(proposed layout)**: photos to approve, encroachment cases, renewals, defaulters, Red occupants, overdue photos, unbid stalls, batches pending confirmation.
 
-**Navigation:** same groups as State Admin, **without Users**; Settings read only; Audit log limited to own district; no Roadmap; Phase plan stays.
+**Navigation:** same groups as Admin, **without Users**; Settings read only; Audit log limited to own district; no Roadmap; Phase plan stays.
 
 **Journey** (journeys 1, 3, 4, 5, 6, 9, 10)
 1. Onboard: download template, upload, map columns, fix errors, import, wait for state confirmation.
@@ -95,7 +76,7 @@ Items marked **(proposed)** are not defined in the spec and need your approval.
 6. Enforce: draft notice, send for state approval at steps that need it.
 7. Fill vacancies: publish notice, scrutinise applications, run lottery.
 
-### 2.4 Field / Inspection Officer
+### 2.3 Field / Inspection Officer
 
 **Responsibilities and access:** visits assigned Mandis; takes geo-tagged photos, runs inspections, verifies occupants, reports encroachment and vacant space. Reads assets, occupants, licences and notices; updates only geo and photo data. **No rent, dues or payment information.**
 
@@ -116,7 +97,7 @@ Capture, Verify and Report encroachment (B3 to B5) are steps inside a stall task
 5. Submit; it waits for District Officer approval.
 6. Optionally draw vacant space.
 
-### 2.5 Auditor
+### 2.4 Auditor
 
 **Responsibilities and access:** reads everything; reviews the audit log and flagged cases; verifies waivers. No data changes.
 
@@ -133,7 +114,7 @@ Capture, Verify and Report encroachment (B3 to B5) are steps inside a stall task
 4. Check the waiver reason and approver.
 5. Export the audit trail or penalties-and-waivers report.
 
-### 2.6 Occupant / Stall holder
+### 2.5 Occupant / Stall holder
 
 **Responsibilities and access:** pays rent and penalties, renews, uploads documents, acknowledges notices, raises requests. Sees only own records.
 
@@ -152,7 +133,7 @@ Capture, Verify and Report encroachment (B3 to B5) are steps inside a stall task
 5. Upload expiring documents, acknowledge notices, download e-Permit.
 6. Raise a repair, transfer or complaint request.
 
-### 2.7 Applicant / Bidder
+### 2.6 Applicant / Bidder
 
 **Responsibilities and access:** registers with mobile and eKYC, applies in lotteries, pays fee or EMD, bids in e-auctions. Sees public vacancy information and own results only. No occupant names or financial records.
 
@@ -173,29 +154,29 @@ Capture, Verify and Report encroachment (B3 to B5) are steps inside a stall task
 
 ✓ = in menu · R = read only · own = limited to own district · — = hidden
 
-| Screen | Sec | State | District | Field | Audit |
-|---|---|---|---|---|---|
-| Dashboard (A1) | R | ✓ | own | — (uses B1) | R |
-| GIS map (A2, A3) | R | ✓ | own | assigned | R |
-| Mandis and asset record (A4 to A6) | R | ✓ | own | assigned, no money | R |
-| Occupants (A7) | R | ✓ | own | assigned, no money | R |
-| Licences (A8) | — | ✓ | own | — | R |
-| Rent & collections (A9) | R | ✓ | own | — | R |
-| Renewals (A10) | — | ✓ | own | — | — |
-| Bulk import (A11) | — | ✓ | own | — | — |
-| Photo approvals (A12) | — | ✓ | own | — | — |
-| Encroachments (A13) | — | ✓ | own | — (uses B5) | R |
-| Vacant land (A14) | — | ✓ | own | — (uses B6) | — |
-| Risk & enforcement, Notices (A15, A16) | — | ✓ | own | — | R |
-| Allotment, Auctions, Repair priority (A17 to A20) | — | ✓ | own | — | — |
-| Reports (A21) | R | ✓ | own | — | R |
-| Messages (A22) | — | ✓ | own | — | — |
-| Settings (A23) | R | ✓ | R | — | R |
-| Users (A24) | — | ✓ | — | — | — |
-| Audit log (A25) | R | R | own | — | R |
-| 360° view (A26, opened from a Mandi) | R | ✓ | own | assigned | R |
-| Roadmap (A27) | R | ✓ | — | — | — |
-| Phase plan (A28) | R | R | R | R | R |
+| Screen | Admin | District | Field | Audit |
+|---|---|---|---|---|
+| Dashboard (A1) | ✓ | own | — (uses B1) | R |
+| GIS map (A2, A3) | ✓ | own | assigned | R |
+| Mandis and asset record (A4 to A6) | ✓ | own | assigned, no money | R |
+| Occupants (A7) | ✓ | own | assigned, no money | R |
+| Licences (A8) | ✓ | own | — | R |
+| Rent & collections (A9) | ✓ | own | — | R |
+| Renewals (A10) | ✓ | own | — | — |
+| Bulk import (A11) | ✓ | own | — | — |
+| Photo approvals (A12) | ✓ | own | — | — |
+| Encroachments (A13) | ✓ | own | — (uses B5) | R |
+| Vacant land (A14) | ✓ | own | — (uses B6) | — |
+| Risk & enforcement, Notices (A15, A16) | ✓ | own | — | R |
+| Allotment, Auctions, Repair priority (A17 to A20) | ✓ | own | — | — |
+| Reports (A21) | ✓ | own | — | R |
+| Messages (A22) | ✓ | own | — | — |
+| Settings (A23) | ✓ | R | — | R |
+| Users (A24) | ✓ | — | — | — |
+| Audit log (A25) | R | own | — | R |
+| 360° view (A26, opened from a Mandi) | ✓ | own | assigned | R |
+| Roadmap (A27) | ✓ | — | — | — |
+| Phase plan (A28) | R | R | R | R |
 
 Occupant uses only C1 to C8. Applicant uses only D1 to D5.
 

@@ -3,7 +3,7 @@
   const U = window.UI;
   const { T, esc, icon } = U;
   U.APP = document.body.dataset.app;
-  U.ROLE_ICONS = { SEC: 'landmark', SA: 'shield-check', DO: 'map-pin', FO: 'camera', AUD: 'eye', OCC: 'store', APP: 'ticket' };
+  U.ROLE_ICONS = { SA: 'shield-check', DO: 'map-pin', FO: 'camera', AUD: 'eye', OCC: 'store', APP: 'ticket' };
 
   U.logo = size => `<img class="logo" src="/logo.svg" width="${size}" height="${size}" alt="">`;
   U.langs = () => `<span class="langs" role="group" aria-label="${T('Language')}"><button type="button" data-lang="en" lang="en" aria-pressed="${U.lang === 'en'}">EN</button><button type="button" data-lang="bn" lang="bn" aria-pressed="${U.lang === 'bn'}">বাং</button></span>`;
@@ -48,7 +48,8 @@
   const errorBox = '<p class="form-error" role="alert" hidden></p>';
   const demoFill = () => `<button type="button" class="demofill" data-demofill>${icon('sparkles')}<span>${T('Fill demo data')}</span></button>`;
   const back = (href, label) => `<a class="back" href="${href}">${icon('arrow-left')}${T(label)}</a>`;
-  const card = (kind, body) => `<section class="signin">${demoFill()}${U.logo(52)}<p class="signin-kind">${icon(kind === 'admin' ? 'shield-check' : 'store')}${T(kind === 'admin' ? 'Admin' : 'Applicant')}</p>${body}</section>`;
+  // the form starts right under its title; the demo helper is a quiet link after the form's own button
+  const card = (kind, body) => `<section class="signin"><p class="signin-kind">${icon(kind === 'admin' ? 'shield-check' : 'store')}${T(kind === 'admin' ? 'Admin' : 'Applicant')}</p>${body.replace('</form>', () => demoFill() + '</form>')}</section>`;
   const portalTabs = active => `<nav class="segmented" aria-label="${T('Applicant access')}"><a href="#/login" ${active === 'login' ? 'aria-current="page"' : ''}>${T('Sign in')}</a><a href="#/register" ${active === 'register' ? 'aria-current="page"' : ''}>${T('Register')}</a></nav>`;
 
   function chooser(root) {
@@ -57,12 +58,12 @@
     root.innerHTML = shell(`${identity()}<div class="entries">
       ${option('#/login', 'shield-check', 'Admin', 'Department staff and authorised administrators', 'Admin Login')}
       ${option('/portal', 'store', 'Applicant', 'Applicants, bidders and stall holders', 'Applicant Login / Register')}
-    </div>`, true, 'centred home');
+    </div><a class="btn ghost homedemo" href="#/demo">${icon('users')}${T('Choose a demo role')}</a>`, true, 'centred home');
   }
 
   // role selection: its own centred page
   const ABOUT = {
-    SEC: 'State figures and financials, view only', SA: 'Rules, approvals and users', DO: 'Daily records for one district',
+    SA: 'Rules, approvals and users', DO: 'Daily records for one district',
     FO: 'Photos and inspections in assigned Mandis', AUD: 'Review and verify, read only', OCC: 'Pay rent, renew and raise requests', APP: 'Apply and bid for vacant stalls'
   };
   async function rolePage(root) {

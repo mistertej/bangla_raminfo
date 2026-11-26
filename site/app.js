@@ -21,6 +21,7 @@
     const tab = (!arg || page === 'map') && bottomTabs().find(i => i[0] === page);
     document.body.classList.toggle('sub-page', !tab);
     // the home screen is named after the application, not "Home"
+    document.body.classList.toggle('home-screen', !!tab && page === U.me.landing);
     barTitle = tab && page === U.me.landing ? 'APMS' : t(tab ? SHORT[tab[0]] || tab[1] : title);
     showBarTitle(barTitle);
 
@@ -73,7 +74,7 @@
     start: 'house', vacancies: 'store', myapps: 'clipboard-list', bidding: 'gavel', results: 'megaphone', payments: 'wallet', profile: 'user'
   };
   const MOBILE = {
-    SEC: ['dashboard', 'map', 'mandis', 'rent'], SA: ['dashboard', 'applications', 'risk', 'users'], DO: ['dashboard', 'mandis', 'photos', 'dues'],
+    SA: ['dashboard', 'applications', 'risk', 'users'], DO: ['dashboard', 'mandis', 'photos', 'dues'],
     FO: ['today', 'assets', 'map', 'submitted'], AUD: ['dashboard', 'risk', 'audit', 'reports'], OCC: ['home', 'pay', 'receipts', 'documents'], APP: ['start', 'vacancies', 'myapps', 'documents']
   };
   // screens that are not menu items belong to a menu item
@@ -108,7 +109,6 @@
   }
 
   const HELP = {
-    SEC: ['Open the map and look for red pins.', 'Click a district, then a Mandi, then a stall.', 'Export the demand, collection and balance report.'],
     SA: ['Clear the “Needs action” list first.', 'Publish vacant stalls and approve notices.', 'Invite staff and set their permissions.', 'Change rules and approval workflows in Settings & Rules.'],
     DO: ['Start with the “Needs action” list.', 'Approve field photos and answer occupant requests.', 'Check applications, then run the lottery draw.', 'Issue licences for new allotments.'],
     FO: ['Pick a stall from Today.', 'Take the photo while standing inside the Mandi.', 'Answer the checks and submit for approval.'],
@@ -281,14 +281,15 @@
       <div class="page-head">
         <div class="page-title"><h1>${T(p.title)}</h1>${p.sub ? `<p>${T(p.sub)}</p>` : ''}</div>
         ${actions ? `<div class="page-actions">${U.section(actions)}</div>` : ''}
-        ${PORTAL ? '' : datePicker(result)}
-      </div>${!PORTAL && result.asOf !== result.today ? `<div class="callout asofnote">${icon('info')}<p>${T({ k: 'Figures are calculated as of {d}. Recorded entries are unchanged, and any action you take applies today.', p: { d: dayLabel(result.asOf) } })}</p><button type="button" class="btn small ghost" data-asofclear>${T('Back to today')}</button></div>` : ''}${sections.map(U.section).join('')}`;
+        ${result.dated ? datePicker(result) : ''}
+      </div>${!PORTAL && result.asOf !== result.today ? `<div class="callout asofnote">${icon('info')}<p>${T({ k: 'Figures are calculated as of {d}. Recorded entries are unchanged. Go back to today to take actions.', p: { d: dayLabel(result.asOf) } })}</p><button type="button" class="btn small ghost" data-asofclear>${T('Back to today')}</button></div>` : ''}${sections.map(U.section).join('')}`;
     document.title = t(p.title) + ' · APMS';
     document.body.dataset.page = page;
     if (page === 'myapps') applicationTools(view);
     if (moved) window.scrollTo(0, 0);
     shownHash = location.hash;
     U.drawMaps(view);
+    if (result.dated && result.asOf !== result.today) view.querySelectorAll('[data-act], form[data-form] [type=submit]').forEach(b => { b.disabled = true; b.title = t('Go back to today to take actions.'); });
     if (page === 'today' && myQueue().length) view.querySelector('.kpis').insertAdjacentHTML('afterend', `<div class="callout"><p>${T({ k: '{n} captures waiting to be sent', p: { n: myQueue().length } })}</p></div>`);
     sendQueue();
     view.querySelectorAll('[data-sim]').forEach(simulate);
@@ -296,16 +297,30 @@
     startCountdowns(view);
   }
 
+  let openStalls = [];
   function applicationTools(view) {
-    view.querySelector('.page-head').insertAdjacentHTML('afterend', `<label class="searchbox appsearch">${icon('search')}<input type="search" data-appsearch placeholder="${T('Search')}" aria-label="${T('Search')}"></label>`);
+    const label = T('Search stall or Mandi');
+    view.querySelector('.page-head').insertAdjacentHTML('afterend', `<label class="searchbox appsearch">${icon('search')}<input type="search" data-appsearch placeholder="${label}" aria-label="${label}"></label><div class="appfound" data-appfound></div>`);
     // only offered when the server allows this person to apply
     if (view.querySelector('.page-actions [href="#/apply"]')) view.insertAdjacentHTML('beforeend', `<a class="fab" href="#/apply" aria-label="${T('New application')}" title="${T('New application')}">${icon('plus')}</a>`);
+    openStalls = [];
+    call('/api/page?name=vacancies&arg=').then(r => {
+      const cards = r.page.sections.find(x => x.type === 'vcards');
+      openStalls = cards ? cards.items : [];
+      findStalls();
+    }).catch(x => toast(x.message, true));
   }
-  document.addEventListener('input', e => {
-    if (!e.target.matches('[data-appsearch]')) return;
-    const q = e.target.value.trim().toLowerCase();
+  function findStalls() {
+    const input = document.querySelector('[data-appsearch]'), box = document.querySelector('[data-appfound]');
+    if (!input || !box) return;
+    const q = input.value.trim().toLowerCase();
     $('view').querySelectorAll('.appcard').forEach(c => { c.hidden = !c.textContent.toLowerCase().includes(q); });
-  });
+    const hits = q ? openStalls.filter(x => `${x.stall} ${x.id} ${x.mandi} ${t(x.mandi)} ${x.district} ${t(x.district)}`.toLowerCase().includes(q)) : [];
+    box.innerHTML = !q ? '' : `<section class="card list"><h2>${T('Vacancies')}</h2>${hits.length
+      ? `<ul class="alerts">${hits.map(x => `<li><a href="${safeHref(x.href)}"><span class="alert-icon blue">${icon('store')}</span><span class="alert-text">${T({ k: 'Stall {id}', p: { id: x.stall } })} · ${esc(x.price)}<small>${T(x.mandi)}, ${T(x.district)}</small></span>${icon('chevron-right', 'go')}</a></li>`).join('')}</ul>`
+      : `<p class="note">${T('No stalls match your search or filters.')}</p>`}</section>`;
+  }
+  document.addEventListener('input', e => { if (e.target.matches('[data-appsearch]')) findStalls(); });
 
   function startCountdowns(view) {
     const els = view.querySelectorAll('[data-countdown]');
@@ -423,17 +438,73 @@
     else submit.focus();
   }
 
-  /** one click fills a sign-in or profile form with dummy values; the person still presses the button */
+  /** dummy values for the empty fields of any other form, by field name */
+  const DEMO_VALUES = {
+    officer: 'Subrata Pal', lat: '22.9000', lng: '88.3900', block: 'E', size: '120', area: '1500', extra: '40', totalArea: '45000', address: 'Station Road, Chinsurah, Hooghly',
+    remarks: 'Checked on site (demo)', use: 'New stall block', reason: 'Recorded during inspection (demo)', text: 'The shutter is jammed and needs repair (demo)',
+    message: 'Rent for November is due. Please pay by the 10th.', otp: '123456', value: '500', amount: '500', fee: '500', licenceNo: 'WB-AGM-TL-2026-000123',
+    eligibility: 'Resident of West Bengal, 18 years or above.', conditions: 'One stall per applicant. Rent is payable monthly.', offence: 'Late opening', litigation: 'Civil Court case (demo)',
+    guardian: 'Gopal Das', email: 'rina@example.com', pin: '712101', business: 'Rina Stores', bankName: 'State Bank of India', ifsc: 'SBIN0000001', accountLast4: '4321', dob: '1990-04-12', expiry: '2027-12-31', closes: '2026-12-15'
+  };
+  const DEMO_NAMES = { addMandi: 'Hooghly Demo Krishak Bazar', addUser: 'Anita Roy', createRole: 'Rent Clerk', addMarketType: 'Rural Haat', uploadDoc: 'Fire safety NOC' };
+  const DEMO_PROFILE = { guardian: 'Gopal Das', dob: '1990-04-12', gender: 'Female', email: 'rina@example.com', category: 'SHG', districtId: 'HGL', pin: '712101', business: 'Rina Stores', trade: 'Vegetables', address: 'Station Road, Chinsurah', bankName: 'State Bank of India', ifsc: 'SBIN0000001', accountLast4: '4321' };
+
+  /** a small picture to stand in for a document upload */
+  function sampleFile() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 480; canvas.height = 320;
+    const g = canvas.getContext('2d');
+    g.fillStyle = '#E8F0FB'; g.fillRect(0, 0, 480, 320);
+    g.fillStyle = '#1B3A8C'; g.font = 'bold 28px sans-serif'; g.textAlign = 'center';
+    g.fillText('Sample document (demo)', 240, 165);
+    return canvas.toDataURL('image/png');
+  }
+
+  function fillFields(form, spec) {
+    const mobile = '98' + String(Math.floor(10000000 + Math.random() * 89999999));
+    spec.fields.forEach(f => {
+      const el = form.elements[f.name];
+      if (f.type === 'multi') {
+        const boxes = form.querySelectorAll(`[data-multi="${f.name}"] input`);
+        if (![...boxes].some(x => x.checked)) [...boxes].slice(0, 2).forEach(x => { x.checked = true; });
+        return;
+      }
+      if (!el || f.type === 'camera' || f.type === 'polygon') return;
+      if (f.type === 'upload') {
+        if (el.dataset.data) return;
+        el.required = false;
+        el.dataset.data = sampleFile(); el.dataset.name = 'sample-document.png';
+        const label = el.parentElement.querySelector('[data-filename]');
+        if (label) label.textContent = 'sample-document.png';
+        return;
+      }
+      if (el.type === 'checkbox') el.checked = true;
+      else if (el.tagName === 'SELECT') {
+        const wanted = spec.action === 'saveProfile' ? DEMO_PROFILE[f.name] : f.name === 'districtId' ? 'HGL' : '';
+        if (wanted && [...el.options].some(o => o.value === wanted)) el.value = wanted;
+        else if (!el.value) el.value = ([...el.options].find(o => o.value) || el.options[0]).value;
+      } else if (!el.value) {
+        el.value = f.name === 'mobile' ? mobile : f.name === 'name' ? DEMO_NAMES[spec.action] || 'Rina Das' : f.name === 'title' ? 'Demo allotment notice'
+          : f.name === 'no' ? String(200 + Math.floor(Math.random() * 700)) : DEMO_VALUES[f.name] || (el.type === 'number' ? '100' : el.type === 'date' ? '2026-12-15' : 'Demo entry');
+      }
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }
+
+  /** one click fills a form with dummy values; the person still presses the button */
   function fillDemo(button) {
     const form = (button.closest('.signin') || button.closest('.card')).querySelector('form');
+    const spec = form.dataset.form !== undefined && S.forms[form.dataset.form];
     const mobile = '98' + String(Math.floor(10000000 + Math.random() * 89999999));
-    const values = {
+    const values = spec ? {} : {
       login: { mobile: '9000000002', otp: '123456' },
       'portal-login': { mobile: '9000000009', password: 'Demo@1234' },
       register: { name: 'Rina Das', mobile, password: 'Demo@1234', again: 'Demo@1234', otp: '123456' },
       forgot: { mobile, password: 'Demo@1234', again: 'Demo@1234', otp: '123456' },
       accept: { otp: '123456' }
-    }[form.id] || { guardian: 'Gopal Das', dob: '1990-04-12', gender: 'Female', email: 'rina@example.com', category: 'SHG', districtId: 'HGL', pin: '712101', business: 'Rina Stores', trade: 'Vegetables', address: 'Station Road, Chinsurah', bankName: 'State Bank of India', ifsc: 'SBIN0000001', accountLast4: '4321', consent: true };
+    }[form.id] || {};
+    if (spec) fillFields(form, spec);
     Object.entries(values).forEach(([name, value]) => {
       const el = form.elements[name];
       if (!el) return;

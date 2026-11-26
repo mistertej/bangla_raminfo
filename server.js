@@ -89,7 +89,7 @@ function createServer(stateFile, options = {}) {
     if (route === 'login') {
       const named = body.userId && db.s.users.find(u => u.id === body.userId && u.demo);
       const known = named || db.s.users.find(u => !portal(u) && u.mobile === mobile) || portalAccount(mobile);
-      // any other number opens the demo State Admin account
+      // any other number opens the demo Admin account
       use(known || db.s.users.find(u => u.id === 'U-SA'));
     } else if (route === 'portal/login') {
       use(portalAccount(mobile) || addApplicant('Demo Applicant', mobile, body.password, { registered: true, category: 'General', districtId: 'HGL', trade: 'Vegetables', address: 'Demo address' }));
@@ -224,9 +224,11 @@ function createServer(stateFile, options = {}) {
       if (!Object.hasOwn(PAGES, name) || !Object.hasOwn(policy.PAGES, name)) throw new Fail(404, 'Page not found.');
       if (!policy.canOpen(user, name)) throw new Fail(403, 'Your role does not include this screen.');
       const ctx = { db, user, sc: policy.scope(db, user) };
-      // department users may view a screen as of another date; applicants and occupants always see today
-      const [page, shown] = asOf(portal(user) ? '' : url.searchParams.get('asof') || '', day => [PAGES[name](ctx, url.searchParams.get('arg') || ''), day]);
-      return send(res, 200, { page: policy.prune(page, user, a => actions.can(user, a)), unread: me(user).unread, today: TODAY, asOf: shown });
+      // The date can be changed only on screens whose figures depend on it, and only by department users.
+      const arg = url.searchParams.get('arg') || '';
+      const dated = !portal(user) && (name === 'report' ? ['renewals', 'licences', 'photos'].includes(arg) : ['dashboard', 'renewals', 'licences', 'risk'].includes(name));
+      const [page, shown] = asOf(dated ? url.searchParams.get('asof') || '' : '', day => [PAGES[name](ctx, arg), day]);
+      return send(res, 200, { page: policy.prune(page, user, a => actions.can(user, a)), unread: me(user).unread, today: TODAY, asOf: shown, dated });
     }
     if (req.method === 'POST' && route === 'action') {
       const body = await readBody(req);

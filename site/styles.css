@@ -611,7 +611,7 @@ body[data-app=portal] .portal-foot { padding: 16px; border-top: 1px solid var(--
 .auth.split .auth-side { background: radial-gradient(700px 380px at 80% -100px, #DCE8FB 0, rgba(220,232,251,0) 70%), var(--bg); }
 .auth.wide { background: var(--bg); }
 .auth-photo { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: space-between; height: 100vh; padding: 28px 36px 36px; background: url(img/mandi.jpg) center 42% / cover no-repeat; color: #fff; isolation: isolate; }
-.auth-photo::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(16,34,86,.55) 0, rgba(16,34,86,0) 24%, rgba(16,34,86,0) 48%, rgba(16,34,86,.93) 100%); }
+.auth-photo::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,.7) 0, rgba(0,0,0,.3) 26%, rgba(0,0,0,.45) 50%, rgba(0,0,0,.9) 100%); }
 .photo-brand { display: inline-flex; align-items: center; gap: 12px; align-self: flex-start; color: #fff; }
 .photo-brand:hover { text-decoration: none; }
 .photo-brand strong { display: block; font-size: 20px; letter-spacing: .03em; line-height: 1.2; }
@@ -652,7 +652,7 @@ body[data-app=portal] .portal-foot { padding: 16px; border-top: 1px solid var(--
 @media print { .auth-photo { display: none !important; } }
 
 /* keep faces in view in the short photo banner */
-@media (max-width: 999px) { .auth-photo { background-position: center 50%; } .auth-photo::before { background: linear-gradient(180deg, rgba(16,34,86,.5) 0, rgba(16,34,86,.05) 40%, rgba(16,34,86,.85) 100%); } }
+@media (max-width: 999px) { .auth-photo { background-position: center 50%; } .auth-photo::before { background: linear-gradient(180deg, rgba(0,0,0,.65) 0, rgba(0,0,0,.42) 40%, rgba(0,0,0,.85) 100%); } }
 
 /* role selection page: everything centred on the screen */
 .auth-main.wide.centred { align-items: center; justify-content: center; max-width: 1080px; }
@@ -824,6 +824,7 @@ main { padding: 26px 32px 36px; }
 .demofill .ico { width: 14px; height: 14px; color: var(--blue); }
 .signin > .demofill { display: flex; width: max-content; margin: -8px -8px 6px auto; }
 .card-head > .demofill { margin-left: auto; }
+details.fold > .demofill, .wizard > .demofill { display: flex; width: max-content; margin: 0 0 10px auto; }
 .terms { margin: -4px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
 
 .signin .terms { grid-column: 1 / -1; width: 100%; }
@@ -1120,3 +1121,26 @@ body[data-app=portal] .sidebar > a { margin-bottom: 10px; }
   body[data-page=myapps] .content { padding-bottom: calc(146px + env(safe-area-inset-bottom)); }
 }
 @media print { .fab, .appsearch { display: none !important; } }
+
+/* the logo appears on the home screen only */
+.appfound { display: none; }
+@media (max-width: 767px) {
+  body:not(.home-screen) .appbar .brand, body:not(.home-screen) .portal-bar .brand,
+  body.sheet-open .appbar .brand, body.sheet-open .portal-bar .brand { display: none; }
+  .appfound { display: block; }
+}
+
+.homedemo { margin: 20px auto 0; width: max-content; }
+
+/* ================= sign-in form: shorter header, quiet demo helper ================= */
+.signin-kind { margin: 0 0 10px; padding: 3px 10px; font-size: 11px; }
+.signin .signin-kind { margin-right: 0; margin-left: 0; }
+.signin h1, .signin .sub { text-align: left; }
+.signin .sub { margin-bottom: 16px; }
+.signin .segmented { margin-bottom: 16px; }
+.signin form .demofill { align-self: center; grid-column: 1 / -1; justify-self: center; margin: -4px 0 0; padding: 6px 8px; border: 0; background: none; color: var(--muted); font-weight: 600; }
+.signin form .demofill:hover { background: var(--light); color: var(--navy); }
+@media (max-width: 767px) {
+  .auth.split .signin-kind { margin-top: 6px; }
+  .auth.split .auth-foot { margin-top: 18px; padding: 14px 20px 22px; border-top: 1px solid var(--line); }
+}

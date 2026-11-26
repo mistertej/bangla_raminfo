@@ -53,7 +53,7 @@
     if (s.type !== 'gis') return section(s);
     spec = s;
     view = { picked: { d: s.selected || '' }, layers: new Set(), entry: null, root: null };
-    const map = section({ type: 'map', legend: s.legend, markers: s.markers, height: 600, fill: true });
+    const map = section({ type: 'map', legend: s.legend, markers: s.markers, districts: s.districts, height: 600, fill: true });
     view.entry = U.state.maps[U.state.maps.length - 1];
     return bar(s) + map;
   };
