@@ -158,8 +158,8 @@ main:focus { outline: none; }
 .empty .ico { width: 26px; height: 26px; opacity: .6; }
 .empty p { margin: 0; }
 
-.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: 12px; margin-bottom: 16px; }
-.kpi { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 13px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); color: var(--ink); }
+.kpis { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.kpi { flex: 1 1 180px; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 13px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); color: var(--ink); }
 a.kpi:hover { border-color: var(--blue); text-decoration: none; }
 .kpi > span:last-child { display: flex; flex-direction: column; min-width: 0; }
 .kpi small { font-size: 12px; color: var(--muted); line-height: 1.35; }
@@ -393,8 +393,8 @@ dialog h2 { margin-bottom: 8px; }
   .page-head { gap: 8px; margin-bottom: 14px; }
   .page-title { min-width: 0; flex-basis: calc(100% - 52px); }
   .page-actions { width: 100%; }
-  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .kpi { gap: 9px; padding: 10px; }
+  .kpis { gap: 8px; }
+  .kpi { flex-basis: calc(50% - 4px); gap: 9px; padding: 10px; }
   .kpi-icon { width: 30px; height: 30px; border-radius: 8px; }
   .kpi-icon .ico { width: 15px; height: 15px; }
   .kpi b { font-size: 17px; }
@@ -763,8 +763,8 @@ main { padding: 26px 32px 36px; }
 .kpiviews button { padding: 7px 14px; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--surface); font: 700 13px var(--body); color: var(--muted); cursor: pointer; }
 .kpiviews button:hover { border-color: var(--blue); color: var(--navy); }
 .kpiviews button[aria-pressed=true] { background: var(--navy); border-color: var(--navy); color: #fff; }
-.kpiboard .kpis { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
-@media (max-width: 767px) { .kpiboard .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpiviews { flex-wrap: nowrap; overflow-x: auto; } .kpiviews button { flex: none; } }
+.kpiboard .kpi { flex-basis: 168px; }
+@media (max-width: 767px) { .kpiboard .kpi { flex-basis: calc(50% - 4px); } .kpiviews { flex-wrap: nowrap; overflow-x: auto; } .kpiviews button { flex: none; } }
 
 /* ================= maps ================= */
 .map.fill { height: max(460px, calc(100vh - 280px)); }

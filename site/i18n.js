@@ -842,7 +842,6 @@ Key figures|প্রধান হিসাব
 Assets and occupancy|সম্পদ ও দখল
 Money|অর্থ
 Follow-up|অনুসরণ
-All figures|সব হিসাব
 Show all|সব দেখুন
 Show menu|মেনু দেখান
 Hide menu|মেনু লুকান
