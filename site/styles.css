@@ -162,6 +162,10 @@ main:focus { outline: none; }
 .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; margin-bottom: 16px; }
 .grid2 > * { margin: 0 !important; min-width: 0; }
+/* two cards of one height: the list takes the height of its neighbour and scrolls inside it */
+.pair > .list { display: flex; flex-direction: column; }
+.pair > .list .alerts { flex: 1 1 0; min-height: 210px; overflow-y: auto; align-content: start; scrollbar-width: thin; }
+@media print { .pair > .list .alerts { flex: none; overflow: visible; } }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
 .note { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
 .callout { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 16px; padding: 11px 14px; background: var(--light); border-radius: 10px; color: var(--navy); }

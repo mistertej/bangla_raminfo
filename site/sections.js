@@ -160,7 +160,7 @@
       return `<li>${x.href ? `<a href="${safeHref(x.href)}">${inner}${icon('chevron-right', 'go')}</a>` : `<div>${inner}</div>`}</li>`;
     }).join('')}</ul>` : empty(s.empty), 'list'),
     buttons: s => s.items.length ? `<div class="toolbar">${s.items.map(button).join('')}</div>` : '',
-    row: s => `<div class="${s.side ? 'withside' : 'grid2'}">${s.sections.map(U.section).join('')}</div>`,
+    row: s => `<div class="${s.side ? 'withside' : s.pair ? 'grid2 pair' : 'grid2'}">${s.sections.map(U.section).join('')}</div>`,
     tabs: s => {
       const set = `${S.tabKey}#${S.tabSet++}`;
       const active = Math.min(S.tabMemory[set] || 0, s.tabs.length - 1);

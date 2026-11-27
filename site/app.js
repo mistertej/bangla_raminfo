@@ -558,7 +558,8 @@
 
     const box = hit('[data-table]');
     if (box && hit('[data-sort]')) return U.sortTable(box, +hit('[data-sort]').dataset.sort);
-    if (box && hit('[data-page]')) { S.tables[box.dataset.table].page += +hit('[data-page]').dataset.page; return U.redrawTable(box); }
+    // scoped to the pager: <body data-page> names the screen and would otherwise match every click in a table
+    if (box && hit('.pages [data-page]')) { S.tables[box.dataset.table].page += +hit('.pages [data-page]').dataset.page; return U.redrawTable(box); }
     if (box && hit('[data-filters]')) { const panel = box.querySelector('.filter-panel'); panel.hidden = !panel.hidden; hit('[data-filters]').setAttribute('aria-expanded', !panel.hidden); return; }
     if (box && hit('[data-clearfilters]')) { const st = S.tables[box.dataset.table]; st.filters = {}; st.page = 0; box.querySelectorAll('[data-colfilter]').forEach(x => { x.value = ''; }); box.querySelector('.count').hidden = true; return U.redrawTable(box); }
     if (box && hit('[data-csv]')) return U.exportCsv(box.dataset.table);
